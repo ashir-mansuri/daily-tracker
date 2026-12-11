@@ -17,8 +17,10 @@ import type {
   CycleData,
   CycleDayLog,
   ExtraPrayerId,
+  HealthLog,
   HeightUnit,
   NotificationRule,
+  NutritionEntry,
   PrayerId,
   PrayerStatus,
   SalahLog,
@@ -292,6 +294,44 @@ function useActions(setData: (fn: Updater<AppData>) => void) {
           return { ...b, measurements };
         }),
 
+      /** Your own daily target; undefined returns to the calculated one. */
+      setTarget: (key: keyof BodyProfile['targets'], value: number | undefined) =>
+        set('bodyProfile', (b) => {
+          const targets = { ...b.targets, [key]: value };
+          if (value === undefined) delete targets[key];
+          return { ...b, targets };
+        }),
+
+      /* ----- Nutrition ----- */
+      /** Returns the new entry's id (for Undo). */
+      addFood: (date: ISODate, food: Omit<NutritionEntry, 'id'>): string => {
+        const id = newId('food');
+        set('nutritionEntries', (all) => ({ ...all, [date]: [...(all[date] ?? []), { ...food, id }] }));
+        return id;
+      },
+      removeFood: (date: ISODate, id: string) =>
+        set('nutritionEntries', (all) => {
+          const list = (all[date] ?? []).filter((f) => f.id !== id);
+          const next = { ...all, [date]: list };
+          if (!list.length) delete next[date];
+          return next;
+        }),
+      /** Undo for removeFood: puts the entry back where it was. */
+      restoreFood: (date: ISODate, food: NutritionEntry, index: number) =>
+        set('nutritionEntries', (all) => {
+          const list = [...(all[date] ?? [])].filter((f) => f.id !== food.id);
+          list.splice(Math.min(index, list.length), 0, food);
+          return { ...all, [date]: list };
+        }),
+
+      /* ----- Health factors ----- */
+      setHealth: (date: ISODate, patch: Partial<HealthLog>) =>
+        updateDay(date, (d) => {
+          const health: HealthLog = { ...d.health, ...patch };
+          for (const k of Object.keys(health) as (keyof HealthLog)[]) if (health[k] === undefined) delete health[k];
+          return { ...d, health };
+        }),
+
       /* ----- Salah ----- */
       /** null clears the prayer back to "Not yet". */
       setPrayerStatus: (date: ISODate, prayer: PrayerId, status: PrayerStatus | null) =>
@@ -320,8 +360,34 @@ function useActions(setData: (fn: Updater<AppData>) => void) {
           const starts = [...new Set([date, ...(c.lastPeriodStart ? [c.lastPeriodStart] : []), ...c.pastStarts])].sort((a, b) =>
             b.localeCompare(a),
           );
-          return { ...c, lastPeriodStart: starts[0], pastStarts: starts.slice(1, 25) };
+          return { ...c, lastPeriodStart: starts[0], pastStarts: starts.slice(1, 60) };
         }),
+      /**
+       * Bulk import (merge): adds period starts to the history without touching anything
+       * else, optionally adopting averages. Returns how many starts were new, computed
+       * from `current` outside the updater so the number is reliable.
+       */
+      importPeriods: (
+        starts: ISODate[],
+        current: CycleData,
+        averages: { cycleLength?: number; periodLength?: number } = {},
+      ): number => {
+        const known = new Set([...(current.lastPeriodStart ? [current.lastPeriodStart] : []), ...current.pastStarts]);
+        const added = new Set(starts.filter((d) => !known.has(d))).size;
+        set('cycleData', (c) => {
+          const all = [...new Set([...starts, ...(c.lastPeriodStart ? [c.lastPeriodStart] : []), ...c.pastStarts])].sort((x, y) =>
+            y.localeCompare(x),
+          );
+          return {
+            ...c,
+            lastPeriodStart: all[0] ?? c.lastPeriodStart,
+            pastStarts: all.slice(1, 60),
+            cycleLength: averages.cycleLength ?? c.cycleLength,
+            periodLength: averages.periodLength ?? c.periodLength,
+          };
+        });
+        return added;
+      },
       setCycleLog: (date: ISODate, patch: Partial<CycleDayLog>) =>
         set('cycleData', (c) => {
           const next: CycleDayLog = { ...c.logs[date], ...patch };
