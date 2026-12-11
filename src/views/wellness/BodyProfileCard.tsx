@@ -1,16 +1,17 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Flame, GlassWater, PersonStanding, Ruler, Scale, Target } from 'lucide-react';
-import { ACTIVITY_LEVELS, BLOOD_GROUPS } from '../../data/wellness';
+import { Beef, Flame, GlassWater, Pencil, PersonStanding, RotateCcw, Ruler, Scale, Target } from 'lucide-react';
+import { ACTIVITY_LEVELS, BLOOD_GROUPS, GOALS } from '../../data/wellness';
 import {
   bmi,
   bmiCategory,
   calorieTarget,
   cmToFtIn,
+  dailyTargets,
   ftInToCm,
-  hydration,
   kgToUnit,
   lengthToUnit,
+  proteinTarget,
   unitToCm,
   unitToKg,
   waistToHip,
@@ -18,11 +19,11 @@ import {
 import { cx } from '../../lib/format';
 import { spring } from '../../motion/tokens';
 import { useStore } from '../../state/store';
-import type { ActivityLevel, BloodGroup, BodyMeasurements, HeightUnit, Sex, ThemeMode, WeightUnit } from '../../types';
+import type { ActivityLevel, BloodGroup, BodyMeasurements, BodyProfile, FitnessGoal, HeightUnit, Sex, ThemeMode, WeightUnit } from '../../types';
 import { RollingNumber } from '../../components/motion/RollingNumber';
 import { Segmented } from '../../components/motion/Segmented';
 import { NumberField } from '../../components/ui/fields';
-import { Button, Card, Pill, selectClass, selectStyle } from '../../components/ui/primitives';
+import { Button, Card, IconButton, Pill, selectClass, selectStyle } from '../../components/ui/primitives';
 
 const ONE_DECIMAL = { maximumFractionDigits: 1, minimumFractionDigits: 1 } as const;
 const LITRES = { maximumFractionDigits: 2, minimumFractionDigits: 1 } as const;
@@ -44,7 +45,8 @@ export function BodyProfileCard() {
   const bmiValue = bmi(p);
   const category = bmiValue !== null ? bmiCategory(bmiValue) : null;
   const calories = calorieTarget(p);
-  const water = hydration(p);
+  const protein = proteinTarget(p);
+  const targets = dailyTargets(p);
   const whr = waistToHip(p);
   const toGoal = p.weightKg && p.goalWeightKg ? Math.abs(kgToUnit(p.goalWeightKg, weightUnit) - kgToUnit(p.weightKg, weightUnit)) : null;
   const ftin = p.heightCm ? cmToFtIn(p.heightCm) : null;
@@ -163,6 +165,19 @@ export function BodyProfileCard() {
           </div>
         </div>
 
+        <div>
+          <p className="mb-1.5 text-[13px] font-medium text-ink-soft">Goal</p>
+          <Segmented<FitnessGoal>
+            ariaLabel="Goal"
+            fill
+            size="sm"
+            value={p.goal}
+            onChange={(goal) => actions.setBodyProfile({ goal })}
+            options={GOALS.map((g) => ({ value: g.id, label: g.id === 'lean-gain' ? 'Lean gain' : g.label, ariaLabel: g.label }))}
+          />
+          <p className="mt-1.5 text-xs text-muted">{GOALS.find((g) => g.id === p.goal)?.hint}</p>
+        </div>
+
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
             <span className="mb-1.5 block text-[13px] font-medium text-ink-soft">Activity level</span>
@@ -227,6 +242,47 @@ export function BodyProfileCard() {
             </p>
           )}
           <div className="grid grid-cols-2 gap-2">
+            <TargetMetric
+              icon={Flame}
+              label="Daily calories"
+              unit="kcal"
+              value={targets.kcal}
+              custom={targets.custom.kcal}
+              calcHint={calories ? `Upkeep ${calories.maintenance.toLocaleString('en-IN')}` : null}
+              min={800}
+              max={8000}
+              field="kcal"
+            />
+            <TargetMetric
+              icon={Beef}
+              label="Daily protein"
+              unit="g"
+              value={targets.protein}
+              custom={targets.custom.protein}
+              calcHint={protein !== null ? `${GOALS.find((g) => g.id === p.goal)?.label}` : null}
+              min={10}
+              max={500}
+              field="protein"
+            />
+            <TargetMetric
+              icon={GlassWater}
+              label="Hydration"
+              unit="ml"
+              display={(v) => <><RollingNumber value={v / 1000} format={LITRES} /> <span className="text-xs font-normal text-muted">L</span></>}
+              value={targets.waterMl}
+              custom={targets.custom.waterMl}
+              calcHint={targets.waterMl ? `≈ ${Math.round(targets.waterMl / 250)} glasses` : null}
+              min={500}
+              max={8000}
+              field="waterMl"
+              extra={
+                targets.waterMl && Math.round(targets.waterMl / 250) !== waterGoal && Math.round(targets.waterMl / 250) <= 20 ? (
+                  <Button size="sm" className="mt-2 h-8 w-full text-xs" onClick={() => actions.setWaterGoal(Math.round((targets.waterMl ?? 0) / 250))}>
+                    Use as Today’s goal
+                  </Button>
+                ) : null
+              }
+            />
             <Metric icon={Scale} label="BMI">
               {bmiValue !== null && category ? (
                 <>
@@ -241,39 +297,7 @@ export function BodyProfileCard() {
                 <Empty />
               )}
             </Metric>
-            <Metric icon={Flame} label="Daily calories">
-              {calories ? (
-                <>
-                  <RollingNumber value={calories.kcal} /> <span className="text-xs font-normal text-muted">kcal</span>
-                  <p className="mt-1 text-xs font-normal text-muted">
-                    {calories.goal === 'maintain' ? 'To maintain' : calories.goal === 'lose' ? 'Gentle loss' : 'Gentle gain'} · upkeep{' '}
-                    {calories.maintenance.toLocaleString('en-IN')}
-                  </p>
-                </>
-              ) : (
-                <Empty />
-              )}
-            </Metric>
-            <Metric icon={GlassWater} label="Hydration">
-              {water ? (
-                <>
-                  <RollingNumber value={water.ml / 1000} format={LITRES} /> <span className="text-xs font-normal text-muted">L</span>
-                  <p className="mt-1 text-xs font-normal text-muted">≈ {water.glasses} glasses of 250 ml</p>
-                  <AnimatePresence initial={false}>
-                    {water.glasses !== waterGoal && water.glasses <= 20 && (
-                      <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={spring.snappy}>
-                        <Button size="sm" className="mt-2 h-8 w-full text-xs" onClick={() => actions.setWaterGoal(water.glasses)}>
-                          Use as Today’s goal
-                        </Button>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </>
-              ) : (
-                <Empty />
-              )}
-            </Metric>
-            <Metric icon={Target} label="Goal">
+            <Metric icon={Target} label="Goal weight">
               {toGoal !== null ? (
                 <>
                   <RollingNumber value={toGoal} format={ONE_DECIMAL} /> <span className="text-xs font-normal text-muted">{wLabel} to go</span>
@@ -285,7 +309,8 @@ export function BodyProfileCard() {
             </Metric>
           </div>
           <p className="mt-3 px-1 text-[11.5px] text-muted">
-            Estimates (Mifflin–St Jeor, WHO BMI bands) for general guidance, not medical advice. BMI doesn’t account for muscle.
+            Estimates (Mifflin–St Jeor, WHO BMI bands, protein 1.6–2.0 g per kg) for general guidance, not medical advice. BMI doesn’t
+            account for muscle. Tap the pencil to set your own target.
           </p>
         </div>
 
@@ -311,12 +336,109 @@ export function BodyProfileCard() {
   );
 }
 
-function Metric({ icon: Icon, label, children }: { icon: typeof Scale; label: string; children: ReactNode }) {
+/**
+ * A daily target with a manual override: the pencil swaps the number for an
+ * input (focus moves into it); "Use calculated" removes the override.
+ */
+function TargetMetric({
+  icon,
+  label,
+  unit,
+  value,
+  custom,
+  calcHint,
+  min,
+  max,
+  field,
+  display,
+  extra,
+}: {
+  icon: typeof Scale;
+  label: string;
+  unit: string;
+  value: number | null;
+  custom: boolean;
+  calcHint: string | null;
+  min: number;
+  max: number;
+  field: keyof BodyProfile['targets'];
+  display?: (v: number) => ReactNode;
+  extra?: ReactNode;
+}) {
+  const { actions } = useStore();
+  const [editing, setEditing] = useState(false);
+  return (
+    <Metric
+      icon={icon}
+      label={label}
+      action={
+        <IconButton
+          icon={Pencil}
+          label={editing ? `Done editing ${label.toLowerCase()}` : `Set your own ${label.toLowerCase()}`}
+          size="sm"
+          subtle
+          aria-pressed={editing}
+          onClick={() => setEditing(!editing)}
+          className="-my-1 -mr-1.5"
+        />
+      }
+    >
+      <AnimatePresence mode="popLayout" initial={false}>
+        {editing ? (
+          <motion.div key="edit" initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={spring.snappy}>
+            <NumberField
+              label={`Your ${label.toLowerCase()} target`}
+              hideLabel
+              value={value}
+              onCommit={(v) => actions.setTarget(field, v === null ? undefined : Math.round(v))}
+              min={min}
+              max={max}
+              integer
+              suffix={unit}
+              autoFocus
+            />
+            {custom && (
+              <button
+                type="button"
+                onClick={() => {
+                  actions.setTarget(field, undefined);
+                  setEditing(false);
+                }}
+                className="mt-1.5 flex items-center gap-1 text-xs font-normal text-ink-soft underline-offset-2 hover:underline"
+              >
+                <RotateCcw className="size-3" aria-hidden /> Use calculated
+              </button>
+            )}
+          </motion.div>
+        ) : value !== null ? (
+          <motion.div key="view" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            {display ? display(value) : (
+              <>
+                <RollingNumber value={value} /> <span className="text-xs font-normal text-muted">{unit}</span>
+              </>
+            )}
+            <p className="mt-1 text-xs font-normal text-muted">{custom ? 'Your target' : (calcHint ?? 'Calculated')}</p>
+            {extra}
+          </motion.div>
+        ) : (
+          <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <Empty />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </Metric>
+  );
+}
+
+function Metric({ icon: Icon, label, children, action }: { icon: typeof Scale; label: string; children: ReactNode; action?: ReactNode }) {
   return (
     <div className="rounded-xl border border-line bg-white px-3 py-2.5">
-      <p className="flex items-center gap-1.5 text-xs font-medium text-muted">
-        <Icon className="size-3.5" aria-hidden /> {label}
-      </p>
+      <div className="flex items-center justify-between gap-1">
+        <p className="flex items-center gap-1.5 text-xs font-medium text-muted">
+          <Icon className="size-3.5" aria-hidden /> {label}
+        </p>
+        {action}
+      </div>
       <div className={cx('mt-1 text-[20px] leading-tight font-semibold tracking-[-0.02em]')}>{children}</div>
     </div>
   );

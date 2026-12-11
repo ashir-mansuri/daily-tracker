@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Bell, BellOff, BellRing, CalendarArrowDown, CircleCheck, Plus, Share, SquarePlus, Trash2, Volume2 } from 'lucide-react';
-import { PRAYER_LABEL } from '../../data/wellness';
+import { PRAYER_LABEL, REMINDER_PRESETS } from '../../data/wellness';
 import { formatMedium, formatTime, toISO } from '../../lib/date';
 import { cx } from '../../lib/format';
 import { buildIcs, ICS_FILENAME } from '../../lib/ics';
@@ -427,6 +427,23 @@ function AddCustomForm({ onAdd }: { onAdd: (r: CustomRule) => void }) {
     <AnimatePresence initial={false} mode="popLayout">
       {open ? (
         <motion.form key="form" {...rowMotion} onSubmit={submit} className="space-y-2.5 rounded-xl border border-line p-3">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Presets">
+            {REMINDER_PRESETS.map((p) => (
+              <button
+                key={p.title}
+                type="button"
+                onClick={() => {
+                  setTitle(p.title);
+                  setBody(p.body);
+                  setTime(p.time);
+                  setError(null);
+                }}
+                className="press h-8 rounded-full border border-line bg-white px-3 text-[12.5px] text-ink-soft hover:bg-subtle [@media(pointer:coarse)]:h-10"
+              >
+                {p.title}
+              </button>
+            ))}
+          </div>
           <div className="grid gap-2 sm:grid-cols-[1fr_7rem]">
             <input
               className={inputClass}

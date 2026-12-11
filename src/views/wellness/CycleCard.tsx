@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { CalendarHeart, Droplet, Sparkle } from 'lucide-react';
+import { CalendarHeart, Droplet, History, Sparkle } from 'lucide-react';
 import { CRAMP_LEVELS, CYCLE_LIMITS, CYCLE_MOODS, FLOW_LEVELS } from '../../data/wellness';
 import { addDays, formatMedium, formatMonth, formatShort, fromISO, monthGrid, relativeDay } from '../../lib/date';
 import { cx } from '../../lib/format';
@@ -9,9 +9,11 @@ import { spring } from '../../motion/tokens';
 import { useReduceMotion } from '../../motion/reduced-motion';
 import { useStore } from '../../state/store';
 import type { CrampLevel, FlowLevel, ISODate } from '../../types';
+import { ImportHistoryDialog } from './ImportHistoryDialog';
 import { RollingNumber } from '../../components/motion/RollingNumber';
 import { Segmented } from '../../components/motion/Segmented';
 import { Toggle } from '../../components/motion/Toggle';
+import { useDialog } from '../../components/motion/Dialog';
 import { Stepper } from '../../components/ui/fields';
 import { Button, Card, inputClass, Pill } from '../../components/ui/primitives';
 
@@ -29,6 +31,13 @@ export function CycleCard({ date, today, setDate }: { date: ISODate; today: ISOD
   const info = cycleInfo(c, date);
   const [cMin, cMax] = CYCLE_LIMITS.cycle;
   const [pMin, pMax] = CYCLE_LIMITS.period;
+  const importDialog = useDialog();
+  const importButton = (
+    <Button className="w-full" icon={History} onClick={(e) => importDialog.open(e)} aria-haspopup="dialog">
+      Import period history
+    </Button>
+  );
+  const dialogEl = <ImportHistoryDialog dialog={importDialog} today={today} />;
 
   const settings = (
     <div className="space-y-2">
@@ -64,6 +73,8 @@ export function CycleCard({ date, today, setDate }: { date: ISODate; today: ISOD
         <Button variant="primary" className="mt-3 w-full" onClick={() => actions.logPeriodStart(today)}>
           My period started today
         </Button>
+        <div className="mt-2">{importButton}</div>
+        {dialogEl}
       </Card>
     );
   }
@@ -124,8 +135,13 @@ export function CycleCard({ date, today, setDate }: { date: ISODate; today: ISOD
             {c.cycleLength}-day cycle · {c.periodLength}-day period
           </span>
         </summary>
-        <div className="mt-3">{settings}</div>
+        <div className="mt-3 space-y-2">
+          {settings}
+          {importButton}
+          <p className="text-xs text-muted">{c.pastStarts.length + 1} periods in your history.</p>
+        </div>
       </details>
+      {dialogEl}
       <p className="mt-3 text-[11.5px] text-muted">Estimates from your averages, not medical advice or contraception.</p>
     </Card>
   );

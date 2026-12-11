@@ -2,10 +2,11 @@ import type { ReactNode } from 'react';
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { CALC_METHODS } from '../../data/wellness';
-import { bmi, bmiCategory, calorieTarget, hydration, kgToUnit } from '../../lib/body';
+import { bmi, bmiCategory, dailyTargets } from '../../lib/body';
 import { addDays, formatLong, relativeDay } from '../../lib/date';
 import { cx } from '../../lib/format';
 import { cycleInfo, PHASES } from '../../lib/period';
+import { totals } from '../../lib/nutrition';
 import { prayerTimesFor } from '../../lib/prayer';
 import { spring } from '../../motion/tokens';
 import { useStore } from '../../state/store';
@@ -15,11 +16,12 @@ import { IconButton } from '../../components/ui/primitives';
 import type { ViewProps } from '../types';
 import { BodyProfileCard } from './BodyProfileCard';
 import { CycleCard } from './CycleCard';
+import { HealthCard } from './HealthCard';
+import { NutritionCard } from './NutritionCard';
 import { NotificationsCard } from './NotificationsCard';
 import { SalahCard } from './SalahCard';
 
 const ONE_DECIMAL = { maximumFractionDigits: 1, minimumFractionDigits: 1 } as const;
-const LITRES = { maximumFractionDigits: 2, minimumFractionDigits: 1 } as const;
 
 /* ---------- Salah ---------- */
 
@@ -62,49 +64,35 @@ export function BodyView({ date, setDate, today }: ViewProps) {
   const p = data.bodyProfile;
   const female = p.sex === 'female';
   const bmiValue = bmi(p);
-  const calories = calorieTarget(p);
-  const water = hydration(p);
+  const targets = dailyTargets(p);
+  const eaten = totals(data.nutritionEntries[date]);
+  const water = data.byDate[date]?.water ?? 0;
   const cycle = female ? cycleInfo(data.cycleData, date) : null;
-  const unit = data.prefs.weightUnit === 'kg' ? 'kg' : 'lb';
-  const toGoal = p.weightKg && p.goalWeightKg ? Math.abs(kgToUnit(p.goalWeightKg, data.prefs.weightUnit) - kgToUnit(p.weightKg, data.prefs.weightUnit)) : null;
 
   return (
     <div className="space-y-5">
       <PageHeader date={date} setDate={setDate} today={today} title="Body">
-        Your profile and daily targets{female ? ', with your cycle' : ''}, all saved on this device.
+        Food, health factors, your profile and targets{female ? ', and your cycle' : ''}, all saved on this device.
       </PageHeader>
 
       <LayoutGroup id="body-tiles">
         <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
-          <Tile label="BMI">
-            {bmiValue !== null ? (
-              <>
-                <RollingNumber value={bmiValue} format={ONE_DECIMAL} />
-                <Foot>{bmiCategory(bmiValue).label}</Foot>
-              </>
-            ) : (
-              <Missing>Add height & weight</Missing>
-            )}
+          <Tile label="Calories">
+            <RollingNumber value={eaten.kcal} />
+            <span className="text-sm font-normal text-muted">{targets.kcal ? ` / ${targets.kcal.toLocaleString('en-IN')}` : ''} kcal</span>
+            <Foot>
+              {targets.kcal === null ? 'Add your profile for a target' : eaten.kcal <= targets.kcal ? `${(targets.kcal - eaten.kcal).toLocaleString('en-IN')} left` : `${(eaten.kcal - targets.kcal).toLocaleString('en-IN')} over`}
+            </Foot>
           </Tile>
-          <Tile label="Daily calories">
-            {calories ? (
-              <>
-                <RollingNumber value={calories.kcal} /> <span className="text-sm font-normal text-muted">kcal</span>
-                <Foot>{calories.goal === 'maintain' ? 'To maintain' : calories.goal === 'lose' ? 'Gentle loss' : 'Gentle gain'}</Foot>
-              </>
-            ) : (
-              <Missing>Add sex, age, height, weight</Missing>
-            )}
+          <Tile label="Protein">
+            <RollingNumber value={eaten.protein} />
+            <span className="text-sm font-normal text-muted">{targets.protein ? ` / ${targets.protein}` : ''} g</span>
+            <Foot>{targets.protein === null ? 'Add your weight for a target' : eaten.protein <= targets.protein ? `${targets.protein - eaten.protein} g to go` : 'Target reached'}</Foot>
           </Tile>
           <Tile label="Hydration">
-            {water ? (
-              <>
-                <RollingNumber value={water.ml / 1000} format={LITRES} /> <span className="text-sm font-normal text-muted">L</span>
-                <Foot>≈ {water.glasses} glasses</Foot>
-              </>
-            ) : (
-              <Missing>Add weight</Missing>
-            )}
+            <RollingNumber value={water} />
+            <span className="text-sm font-normal text-muted"> / {data.prefs.waterGoal} glasses</span>
+            <Foot>{targets.waterMl ? `Target ${(targets.waterMl / 1000).toFixed(1)} L` : 'Add your weight for a target'}</Foot>
           </Tile>
           <AnimatePresence mode="popLayout" initial={false}>
             {cycle ? (
@@ -115,15 +103,15 @@ export function BodyView({ date, setDate, today }: ViewProps) {
                 </Tile>
               </motion.div>
             ) : (
-              <motion.div key="goal" layout initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={spring.standard}>
-                <Tile label="Goal">
-                  {toGoal !== null ? (
+              <motion.div key="bmi" layout initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.96 }} transition={spring.standard}>
+                <Tile label="BMI">
+                  {bmiValue !== null ? (
                     <>
-                      <RollingNumber value={toGoal} format={ONE_DECIMAL} /> <span className="text-sm font-normal text-muted">{unit}</span>
-                      <Foot>to go</Foot>
+                      <RollingNumber value={bmiValue} format={ONE_DECIMAL} />
+                      <Foot>{bmiCategory(bmiValue).label}</Foot>
                     </>
                   ) : (
-                    <Missing>Add a goal weight</Missing>
+                    <Missing>Add height & weight</Missing>
                   )}
                 </Tile>
               </motion.div>
@@ -134,7 +122,9 @@ export function BodyView({ date, setDate, today }: ViewProps) {
 
       <LayoutGroup id="body-cards">
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_400px]">
-          <div className="min-w-0">
+          <div className="min-w-0 space-y-5">
+            <NutritionCard date={date} today={today} />
+            <HealthCard date={date} today={today} />
             <BodyProfileCard />
           </div>
           <div className="relative min-w-0 space-y-5">
