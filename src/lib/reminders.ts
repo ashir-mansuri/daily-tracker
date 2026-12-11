@@ -49,7 +49,7 @@ export function occurrencesOn(data: AppData, iso: ISODate, rules = activeRules(d
         at: new Date(prayerAt.getTime() - rule.offsetMin * 60_000),
         title: rule.offsetMin ? `${name} in ${rule.offsetMin} min` : `Time for ${name}`,
         body: `${name} at ${formatTime(toHHMM(prayerAt))}`,
-        tab: 'wellness',
+        tab: 'salah',
       });
     } else if (rule.kind === 'cycle') {
       const target = addDays(iso, rule.daysBefore);
@@ -62,7 +62,7 @@ export function occurrencesOn(data: AppData, iso: ISODate, rules = activeRules(d
         at: atTime(iso, rule.time),
         title: rule.event === 'period' ? 'Period expected soon' : 'Ovulation window',
         body: rule.event === 'period' ? `Your period is expected ${when}.` : `Your estimated fertile window starts ${when}.`,
-        tab: 'wellness',
+        tab: 'body',
       });
     } else if (rule.days.includes(weekdayIndex(iso))) {
       out.push({
@@ -71,7 +71,7 @@ export function occurrencesOn(data: AppData, iso: ISODate, rules = activeRules(d
         at: atTime(iso, rule.time),
         title: rule.title,
         body: rule.body,
-        tab: 'wellness',
+        tab: 'body',
       });
     }
   }

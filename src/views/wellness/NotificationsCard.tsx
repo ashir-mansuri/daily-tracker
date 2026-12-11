@@ -28,7 +28,12 @@ const rowMotion = {
   transition: spring.standard,
 } as const;
 
-export function NotificationsCard({ today }: { today: string }) {
+/**
+ * Reminders for one page: the Salah page manages prayer reminders, the Body
+ * page cycle and custom ones. Permission, chime and the calendar export are
+ * shared, so both pages show them.
+ */
+export function NotificationsCard({ today, scope }: { today: string; scope: 'salah' | 'body' }) {
   const { data, actions } = useStore();
   const toast = useToast();
   const now = useNow();
@@ -38,7 +43,12 @@ export function NotificationsCard({ today }: { today: string }) {
   const cycle = rules.filter((r): r is CycleRule => r.kind === 'cycle');
   const custom = rules.filter((r): r is CustomRule => r.kind === 'custom');
   const times = prayerTimesFor(data.salahSettings, today);
-  const next = useMemo(() => upcoming(data, now, toISO(now), 3), [data, now]);
+  const next = useMemo(() => {
+    const kinds = new Map(rules.map((r) => [r.id, r.kind]));
+    return upcoming(data, now, toISO(now), 12)
+      .filter((o) => (scope === 'salah' ? kinds.get(o.ruleId) === 'salah' : kinds.get(o.ruleId) !== 'salah'))
+      .slice(0, 3);
+  }, [data, now, rules, scope]);
 
   const exportIcs = async () => {
     const { text, count } = buildIcs(data, today);
@@ -59,44 +69,46 @@ export function NotificationsCard({ today }: { today: string }) {
   };
 
   return (
-    <Card title="Reminders" icon={Bell} subtitle="Salah, cycle & custom">
+    <Card title={scope === 'salah' ? 'Salah reminders' : 'Reminders'} icon={Bell} subtitle={scope === 'body' ? (female ? 'Cycle & custom' : 'Custom') : undefined}>
       <div className="space-y-4">
         <PermissionPanel />
 
         <ChimeRow />
 
-        <Group title="Salah">
-          {salah.map((r) => {
-            const at = new Date(times.at[r.prayer].getTime() - r.offsetMin * 60_000);
-            return (
-              <RuleRow
-                key={r.id}
-                rule={r}
-                label={PRAYER_LABEL[r.prayer]}
-                detail={`Today ${formatTime(toHHMM(at))}`}
-                nowrap
-                controls={
-                  <select
-                    aria-label={`${PRAYER_LABEL[r.prayer]} reminder timing`}
-                    className={cx(selectClass, 'h-9 w-[8.5rem] shrink-0 text-[13px]')}
-                    style={selectStyle}
-                    value={r.offsetMin}
-                    onChange={(e) => actions.updateRule(r.id, { offsetMin: Number(e.target.value) })}
-                  >
-                    {OFFSETS.map((m) => (
-                      <option key={m} value={m}>
-                        {m ? `${m} min before` : 'At the time'}
-                      </option>
-                    ))}
-                  </select>
-                }
-              />
-            );
-          })}
-        </Group>
+        {scope === 'salah' && (
+          <Group title="Prayers">
+            {salah.map((r) => {
+              const at = new Date(times.at[r.prayer].getTime() - r.offsetMin * 60_000);
+              return (
+                <RuleRow
+                  key={r.id}
+                  rule={r}
+                  label={PRAYER_LABEL[r.prayer]}
+                  detail={`Today ${formatTime(toHHMM(at))}`}
+                  nowrap
+                  controls={
+                    <select
+                      aria-label={`${PRAYER_LABEL[r.prayer]} reminder timing`}
+                      className={cx(selectClass, 'h-9 w-[8.5rem] shrink-0 text-[13px]')}
+                      style={selectStyle}
+                      value={r.offsetMin}
+                      onChange={(e) => actions.updateRule(r.id, { offsetMin: Number(e.target.value) })}
+                    >
+                      {OFFSETS.map((m) => (
+                        <option key={m} value={m}>
+                          {m ? `${m} min before` : 'At the time'}
+                        </option>
+                      ))}
+                    </select>
+                  }
+                />
+              );
+            })}
+          </Group>
+        )}
 
         <AnimatePresence initial={false}>
-          {female && (
+          {scope === 'body' && female && (
             <motion.div key="cycle" {...rowMotion}>
               <Group title="Period & ovulation">
                 {!data.cycleData.lastPeriodStart && <p className="px-1 text-xs text-muted">Add your last period in the Cycle card to get these.</p>}
@@ -137,21 +149,23 @@ export function NotificationsCard({ today }: { today: string }) {
           )}
         </AnimatePresence>
 
-        <Group title="Custom">
-          <AnimatePresence initial={false}>
-            {custom.map((r) => (
-              <motion.div key={r.id} {...rowMotion}>
-                <RuleRow
-                  rule={r}
-                  label={r.title}
-                  detail={`${formatTime(r.time)} · ${daysLabel(r.days)}`}
-                  controls={<IconButton icon={Trash2} label={`Delete ${r.title}`} size="sm" subtle onClick={() => actions.removeRule(r.id)} />}
-                />
-              </motion.div>
-            ))}
-          </AnimatePresence>
-          <AddCustomForm onAdd={(r) => actions.addRule(r)} />
-        </Group>
+        {scope === 'body' && (
+          <Group title="Custom">
+            <AnimatePresence initial={false}>
+              {custom.map((r) => (
+                <motion.div key={r.id} {...rowMotion}>
+                  <RuleRow
+                    rule={r}
+                    label={r.title}
+                    detail={`${formatTime(r.time)} · ${daysLabel(r.days)}`}
+                    controls={<IconButton icon={Trash2} label={`Delete ${r.title}`} size="sm" subtle onClick={() => actions.removeRule(r.id)} />}
+                  />
+                </motion.div>
+              ))}
+            </AnimatePresence>
+            <AddCustomForm onAdd={(r) => actions.addRule(r)} />
+          </Group>
+        )}
 
         <div className="rounded-2xl bg-subtle/60 p-3">
           <p className="text-[13px] font-medium text-ink-soft">Up next</p>
@@ -178,8 +192,8 @@ export function NotificationsCard({ today }: { today: string }) {
             Download calendar alerts (.ics)
           </Button>
           <p className="mt-1.5 text-xs text-muted">
-            Your phone’s calendar alerts you even when this app is closed. Includes Salah times for the next 30 days and the next three
-            cycles; download again after changing times.
+            Your phone’s calendar alerts you even when this app is closed. One file holds all your reminders that are on: Salah for the
+            next 30 days, the next three cycles and your custom ones. Download again after changing times.
           </p>
         </div>
       </div>

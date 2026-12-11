@@ -53,7 +53,7 @@ export function SalahCard({ date, today, setDate }: { date: ISODate; today: ISOD
 
   return (
     <Card
-      title="Salah"
+      title="Prayers"
       icon={Moon}
       subtitle={relativeDay(date, today)}
       action={

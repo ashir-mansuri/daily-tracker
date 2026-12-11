@@ -430,4 +430,4 @@ export interface AppData {
   notificationRules: NotificationRule[];
 }
 
-export type TabId = 'today' | 'calendar' | 'groceries' | 'skin-hair' | 'products' | 'money' | 'gym' | 'wellness';
+export type TabId = 'today' | 'calendar' | 'groceries' | 'skin-hair' | 'products' | 'money' | 'gym' | 'salah' | 'body';

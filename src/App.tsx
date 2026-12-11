@@ -20,7 +20,7 @@ import { Button } from './components/ui/primitives';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FloralBackdrop, isFloral, useThemeSync } from './components/FloralBackdrop';
 import { ReminderBanners } from './components/ReminderBanners';
-import { WellnessView } from './views/wellness/WellnessView';
+import { BodyView, SalahView } from './views/wellness/WellnessView';
 import { CalendarView } from './views/CalendarView';
 import { GroceriesView } from './views/GroceriesView';
 import { GymView } from './views/gym/GymView';
@@ -36,6 +36,7 @@ const TAB_IDS = TABS.map((t) => t.id);
 /** Tabs live in the URL hash (#today, #gym…) so views are linkable and Back works. */
 function readHash(): TabId {
   const h = window.location.hash.slice(1);
+  if (h === 'wellness') return 'body'; // the earlier combined tab
   return (TAB_IDS as string[]).includes(h) ? (h as TabId) : 'today';
 }
 
@@ -136,7 +137,8 @@ function Main({ reduce }: { reduce: boolean }) {
     groceries: <GroceriesView {...props} />,
     'skin-hair': <SkinHairView {...props} />,
     gym: <GymView {...props} />,
-    wellness: <WellnessView {...props} />,
+    salah: <SalahView {...props} />,
+    body: <BodyView {...props} />,
     products: <ProductsView today={today} />,
     money: <MoneyView {...props} />,
   };

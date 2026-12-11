@@ -6,7 +6,7 @@
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
 
-const TABS = ['today', 'calendar', 'groceries', 'skin-hair', 'gym', 'wellness', 'products', 'money'];
+const TABS = ['today', 'calendar', 'groceries', 'skin-hair', 'gym', 'salah', 'body', 'products', 'money'];
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();

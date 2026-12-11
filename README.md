@@ -6,7 +6,8 @@
 | Calendar | Month grid with routine dots, bills due, finished workouts and events; day agenda; add events |
 | Groceries & Meal Plan | Shopping list that guesses categories, weekly meal grid (a day-pill pager on phones with swipe), **Send ingredients to Groceries** with Undo |
 | Skin & Hair | Four day types across Morning Skin, Night Skin and Hair columns |
-| Wellness | **Body profile** (sex, age, height in cm or ft·in, weight and goal in kg or lbs shared with Gym, activity, blood group, optional measurements) with BMI, daily calories and hydration. **Salah tracker**: Fajr, Dhuhr, Asr, Maghrib, Isha as On time / Late (Qada) / Not yet, optional Sunnah, Tahajjud and Witr, completion ring, 7-day consistency and streak, prayer times calculated offline or set manually. **Cycle, Ovulation & Period** (shown when the profile is Female): cycle day and phase, ovulation day, fertile window, next period with countdown, two-month calendar, daily flow, cramps, mood and spotting. **Reminders**: Salah, cycle and custom reminders with system notifications, in-app alerts, an optional chime and a calendar (.ics) export |
+| Salah | Fajr, Dhuhr, Asr, Maghrib and Isha as On time / Late (Qada) / Not yet, optional Sunnah, Tahajjud and Witr, a completion ring, 7-day consistency and streak, and prayer times calculated offline or set manually. Prayer reminders sit beside the tracker, and Today shows a quick Salah card once you use it |
+| Body | **Body profile** (sex, age, height in cm or ft·in, weight and goal in kg or lbs shared with Gym, activity, blood group, optional measurements) with BMI, daily calories and hydration. With a Female profile, the **Cycle, Ovulation & Period** tracker (cycle day and phase, ovulation day, fertile window, next period with countdown, two-month calendar, daily flow, cramps, mood and spotting). Cycle and custom reminders |
 | Gym | Split templates (Push, Pull, Legs, Upper, Lower, Full Body, Cardio & Mobility), weekly plan, live logger for strength (sets × reps × load in kg or lbs, rest timer, previous best), cardio (duration, distance, calories, interval timer) and mobility (rounds, hold timer), session notes, history |
 | Products | Inventory by category, Got it / To buy. Flipping a To buy item to Got it offers to **log the expense in Money** |
 | Money | Bills and expenses in INR, USD, EUR, GBP or CAD, converted to your display currency across KPI cards, the weekly chart and rolling numbers. Rows in another currency show a badge with the converted amount |
@@ -42,7 +43,7 @@ src/
   components/               TopNav, WeekStrip, settings, motion primitives (Dialog, Popover, Segmented,
                             Check, Progress, RollingNumber, Toast, Toggle), UI primitives, money inputs
   components/FloralBackdrop.tsx   Floral theme switch and the botanical background layer
-  views/                    today/, CalendarView, GroceriesView, SkinHairView, gym/, wellness/, ProductsView, money/
+  views/                    today/, CalendarView, GroceriesView, SkinHairView, gym/, wellness/ (Salah + Body), ProductsView, money/
 public/                     manifest.json, app icons (192, 512, maskable, apple-touch-icon), sw.js (notifications only)
 ```
 
@@ -67,7 +68,7 @@ To use your own server as the main store, implement `StorageAdapter` (`load`, `s
 
 ## Reminders & notifications
 
-- Turn reminders on per prayer (at the time or 5–30 min before), for the expected period and the ovulation window, or add your own with a title, time and repeat days.
+- Prayer reminders (at the time or 5–30 min before) are on the **Salah** tab. Reminders for the expected period, the ovulation window and your own reminders (title, time, repeat days) are on the **Body** tab.
 - While the app is open, a due reminder shows an in-app alert, with an optional chime. Salah alerts have a one-tap **Prayed** button. With permission, the service worker (`public/sw.js`) also shows a system notification when the app is in the background. Each reminder fires once.
 - **Allow notifications** asks for permission from a button tap, as iOS requires. On iPhone, notifications need the app added to the Home Screen first (Safari → Share → Add to Home Screen, iOS 16.4+); the card shows these steps.
 - Browsers can't schedule notifications for a closed app without a push server. **Download calendar alerts (.ics)** adds the reminders to your phone's calendar instead (Salah for the next 30 days, the next three cycles, custom reminders as weekly repeats), so they alert on the lock screen. Download again after changing times.
@@ -96,7 +97,7 @@ Without Drive, **Export JSON**, **Copy JSON**, **Import file** and **Paste JSON*
 - **View transitions:** direction-aware slide plus fade with `popLayout`, so the new view starts at once. Exits are about 30% shorter than entrances.
 - **Feedback:** checkmarks draw themselves, progress bars move by translate on springs, money and counts roll like odometers, toasts spring from the nearest edge, and the rest timer rises from the thumb zone.
 - **Dialogs and menus:** dialogs grow from the click point, menus from their trigger's corner. Escape closes the top one, and focus returns to the trigger.
-- **Wellness:** choosing Female lifts the cycle card into place while the cards below glide to their new spots (position-only layout animation, so text never stretches), and the canvas fades to the floral theme. Salah status pills glide between Not yet / On time / Late, and the row mark pops. The cycle-day highlight slides between day pills, and reminder switches spring.
+- **Body:** choosing Female lifts the cycle card into place while the cards below glide to their new spots (position-only layout animation, so text never stretches), and the canvas fades to the floral theme. Salah status pills glide between Not yet / On time / Late, and the row mark pops. The cycle-day highlight slides between day pills, and reminder switches spring.
 - **Reduced motion:** the OS setting or Settings → Reduce motion turns travel and scale into fades. Colour and state feedback stay.
 
 ## Deploying (e.g. GitHub Pages)

@@ -209,7 +209,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       at: new Date(),
       title: 'Test reminder',
       body: 'Reminders are working on this device.',
-      tab: 'wellness',
+      tab: 'body',
     };
     setBanners((list) => [{ ...o, firedAt: Date.now() }, ...list].slice(0, 3));
     if (latest.current.prefs.reminderChime) {

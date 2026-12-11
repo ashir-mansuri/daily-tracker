@@ -74,7 +74,7 @@ export function SalahTodayCard({ date, today, goTo }: { date: ISODate; today: IS
           `${5 - done} still to log`
         )}
       </p>
-      <Button size="sm" className="mt-3 w-full" onClick={() => goTo('wellness')}>
+      <Button size="sm" className="mt-3 w-full" onClick={() => goTo('salah')}>
         Open Salah tracker <ArrowRight className="size-3.5" aria-hidden />
       </Button>
     </Card>
