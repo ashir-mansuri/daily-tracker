@@ -45,6 +45,19 @@ export interface DayLog {
   energy?: number; // 1–5
   intentions: Intention[];
   notes: string;
+  /** Daily health factors (Body tab). Hydration stays in `water`. */
+  health?: HealthLog;
+}
+
+/** 1–5 scales read left to right as low → high (1 = poor sleep / little soreness / low stress / not ready). */
+export interface HealthLog {
+  sleepHours?: number;
+  sleepQuality?: number;
+  soreness?: number;
+  stress?: number;
+  readiness?: number;
+  restingHr?: number;
+  steps?: number;
 }
 
 /* ---------- Templates (what each day is checked against) ---------- */
@@ -200,6 +213,7 @@ export interface Prefs {
 
 export type Sex = 'male' | 'female';
 export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'active' | 'very-active';
+export type FitnessGoal = 'maintain' | 'fat-loss' | 'lean-gain';
 export type BloodGroup = 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-' | 'O+' | 'O-';
 
 /** Optional tape measurements, all in cm. */
@@ -218,8 +232,24 @@ export interface BodyProfile {
   weightKg: number | null;
   goalWeightKg: number | null;
   activity: ActivityLevel;
+  goal: FitnessGoal;
   bloodGroup: BloodGroup | null;
   measurements: BodyMeasurements;
+  /** Manual overrides for the calculated daily targets. */
+  targets: { kcal?: number; protein?: number; waterMl?: number };
+}
+
+/* ---------- Nutrition ---------- */
+
+export interface NutritionEntry {
+  id: string;
+  name: string;
+  slot: MealSlot;
+  kcal: number;
+  protein: number;
+  carbs?: number;
+  fat?: number;
+  fiber?: number;
 }
 
 /* ---------- Salah ---------- */
@@ -428,6 +458,7 @@ export interface AppData {
   salahSettings: SalahSettings;
   cycleData: CycleData;
   notificationRules: NotificationRule[];
+  nutritionEntries: Record<ISODate, NutritionEntry[]>;
 }
 
 export type TabId = 'today' | 'calendar' | 'groceries' | 'skin-hair' | 'products' | 'money' | 'gym' | 'salah' | 'body';
