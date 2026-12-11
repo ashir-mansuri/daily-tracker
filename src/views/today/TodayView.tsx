@@ -18,6 +18,7 @@ import { trainingFor } from '../../lib/gym';
 import { cycleHint } from '../../lib/period';
 import { salahInUse } from '../../lib/prayer';
 import { Droplet, Dumbbell } from 'lucide-react';
+import { NutritionTodayCard } from './NutritionTodayCard';
 import { SalahTodayCard } from './SalahTodayCard';
 
 export function TodayView({ date, setDate, today, goTo }: ViewProps) {
@@ -154,6 +155,7 @@ export function TodayView({ date, setDate, today, goTo }: ViewProps) {
         </div>
         <aside className="space-y-5" aria-label="Side widgets">
           <WorkoutCard date={date} goTo={goTo} />
+          <NutritionTodayCard date={date} goTo={goTo} />
           {salahInUse(data, today) && <SalahTodayCard date={date} today={today} goTo={goTo} />}
           <RemindersCard today={today} goTo={goTo} />
           <HabitsCard date={date} />
