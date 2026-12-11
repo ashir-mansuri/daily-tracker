@@ -22,6 +22,7 @@ import {
   emptyCycleData,
   EXTRA_IDS,
   FLOW_LEVELS,
+  GOAL_IDS,
   PRAYER_IDS,
 } from '../data/wellness';
 import type {
@@ -33,7 +34,10 @@ import type {
   CycleData,
   CycleDayLog,
   CycleRule,
+  FitnessGoal,
+  HealthLog,
   NotificationRule,
+  NutritionEntry,
   PrayerLocation,
   PrayerStatus,
   SalahLog,
@@ -180,6 +184,26 @@ const TEXT = 200;
 const NOTE = 10_000;
 
 const intention = shape<Intention>({ id, text: str(TEXT), done: bool });
+/** Health factors: each field is checked alone, so one bad value never drops the rest. */
+const health: V<HealthLog> = (x) => {
+  if (!isObj(x)) return undefined;
+  const out: HealthLog = {};
+  const take = <K extends keyof HealthLog>(key: K, v: V<number>) => {
+    if (x[key] === undefined) return;
+    const ok = v(x[key]);
+    if (ok === undefined) dropped++;
+    else out[key] = ok;
+  };
+  take('sleepHours', num(0, 24));
+  take('sleepQuality', int(1, 5));
+  take('soreness', int(1, 5));
+  take('stress', int(1, 5));
+  take('readiness', int(1, 5));
+  take('restingHr', int(25, 250));
+  take('steps', int(0, 200_000));
+  return out;
+};
+
 const dayLog = shape<DayLog>(
   {
     dayType: oneOf(DAY_TYPES.map((d) => d.id)),
@@ -194,8 +218,9 @@ const dayLog = shape<DayLog>(
     energy: int(1, 5),
     intentions: orDefault([], arrayOf(intention, 20)),
     notes: orDefault('', str(NOTE)),
+    health,
   },
-  ['dayType', 'training', 'mood', 'energy'],
+  ['dayType', 'training', 'mood', 'energy', 'health'],
 );
 
 const step = shape<RoutineStep>({ id, name: str(TEXT), product: str(TEXT), note: str(TEXT) }, ['product', 'note']);
@@ -341,10 +366,44 @@ const bodyProfile = (x: unknown): BodyProfile => {
     weightKg: field(x.weightKg, nullable(num(2, 640)), def.weightKg),
     goalWeightKg: field(x.goalWeightKg, nullable(num(2, 640)), def.goalWeightKg),
     activity: field(x.activity, oneOf(ACTIVITY_IDS), def.activity),
+    // Profiles saved before goals existed: infer one from the goal weight.
+    goal: field(x.goal, oneOf(GOAL_IDS), inferGoal(x)),
     bloodGroup: field(x.bloodGroup, nullable(oneOf(BLOOD_GROUPS)), def.bloodGroup),
     measurements,
+    targets: (() => {
+      const t = isObj(x.targets) ? x.targets : {};
+      const out: BodyProfile['targets'] = {};
+      const kcal = field(t.kcal, int(800, 8000), undefined);
+      const protein = field(t.protein, int(10, 500), undefined);
+      const waterMl = field(t.waterMl, int(500, 8000), undefined);
+      if (kcal !== undefined) out.kcal = kcal;
+      if (protein !== undefined) out.protein = protein;
+      if (waterMl !== undefined) out.waterMl = waterMl;
+      return out;
+    })(),
   };
 };
+
+function inferGoal(x: Record<string, unknown>): FitnessGoal {
+  const w = num(2, 640)(x.weightKg);
+  const g = num(2, 640)(x.goalWeightKg);
+  if (w === undefined || g === undefined || Math.abs(g - w) < 0.5) return 'maintain';
+  return g < w ? 'fat-loss' : 'lean-gain';
+}
+
+const nutritionEntry = shape<NutritionEntry>(
+  {
+    id,
+    name: nonEmpty(80),
+    slot: oneOf(['breakfast', 'lunch', 'snack', 'dinner'] as const),
+    kcal: num(0, 5000),
+    protein: num(0, 500),
+    carbs: num(0, 1000),
+    fat: num(0, 1000),
+    fiber: num(0, 300),
+  },
+  ['carbs', 'fat', 'fiber'],
+);
 
 const prayerStatus = oneOf<PrayerStatus>(['on-time', 'late']);
 const salahLog: V<SalahLog> = (x) => {
@@ -570,6 +629,7 @@ export function validateAppData(input: Record<string, unknown>): { data: AppData
     salahSettings: salahSettings(input.salahSettings),
     cycleData: cycleData(input.cycleData),
     notificationRules: pick('notificationRules', notificationRules, base.notificationRules),
+    nutritionEntries: pick('nutritionEntries', recordOf(isoDate, arrayOf(nutritionEntry, 80), 3700), base.nutritionEntries),
   };
   return { data, dropped };
 }

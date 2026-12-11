@@ -1,5 +1,5 @@
-import { ACTIVITY_LEVELS } from '../data/wellness';
-import type { BodyProfile, HeightUnit, Tone, WeightUnit } from '../types';
+import { ACTIVITY_LEVELS, GOALS } from '../data/wellness';
+import type { BodyProfile, FitnessGoal, HeightUnit, Tone, WeightUnit } from '../types';
 
 /**
  * Body metrics from the profile. Everything is stored metric (cm, kg) and only
@@ -55,27 +55,31 @@ export function bmr(p: BodyProfile): number | null {
   return base + (p.sex === 'male' ? 5 : -161);
 }
 
-export type WeightGoal = 'lose' | 'gain' | 'maintain';
-
-export function weightGoal(p: BodyProfile): WeightGoal {
-  if (!p.weightKg || !p.goalWeightKg) return 'maintain';
-  const diff = p.goalWeightKg - p.weightKg;
-  return Math.abs(diff) < 0.5 ? 'maintain' : diff < 0 ? 'lose' : 'gain';
-}
-
 /**
- * Daily calories: maintenance (BMR × activity) adjusted gently toward the goal
- * weight, never below a sensible floor.
+ * Daily calories: maintenance (BMR × activity) moved by the chosen goal
+ * (−500 for fat loss, +250 for lean gain), never below a sensible floor.
  */
-export function calorieTarget(p: BodyProfile): { kcal: number; maintenance: number; goal: WeightGoal } | null {
+export function calorieTarget(p: BodyProfile): { kcal: number; maintenance: number; goal: FitnessGoal } | null {
   const base = bmr(p);
   if (base === null) return null;
   const factor = ACTIVITY_LEVELS.find((a) => a.id === p.activity)?.factor ?? 1.55;
   const maintenance = Math.round((base * factor) / 10) * 10;
-  const goal = weightGoal(p);
+  const delta = GOALS.find((g) => g.id === p.goal)?.kcalDelta ?? 0;
   const floor = p.sex === 'male' ? 1500 : 1200;
-  const kcal = goal === 'lose' ? Math.max(floor, maintenance - 500) : goal === 'gain' ? maintenance + 300 : maintenance;
-  return { kcal: Math.round(kcal / 10) * 10, maintenance, goal };
+  const kcal = Math.max(floor, maintenance + delta);
+  return { kcal: Math.round(kcal / 10) * 10, maintenance, goal: p.goal };
+}
+
+/**
+ * Daily protein in grams: g/kg for the goal (1.6 maintain, 2.0 fat loss,
+ * 1.8 lean gain; 1.2 when sedentary and maintaining), per kg of the goal
+ * weight when losing toward one, otherwise of current weight.
+ */
+export function proteinTarget(p: BodyProfile): number | null {
+  if (!p.weightKg) return null;
+  const perKg = p.goal === 'maintain' && p.activity === 'sedentary' ? 1.2 : (GOALS.find((g) => g.id === p.goal)?.proteinPerKg ?? 1.6);
+  const ref = p.goal === 'fat-loss' && p.goalWeightKg && p.goalWeightKg < p.weightKg ? p.goalWeightKg : p.weightKg;
+  return Math.round((ref * perKg) / 5) * 5;
 }
 
 /** About 35 ml per kg, plus extra for activity; rounded to 50 ml. 250 ml glasses. */
@@ -84,6 +88,22 @@ export function hydration(p: BodyProfile): { ml: number; glasses: number } | nul
   const extra = ACTIVITY_LEVELS.find((a) => a.id === p.activity)?.extraWaterMl ?? 0;
   const ml = Math.round((p.weightKg * 35 + extra) / 50) * 50;
   return { ml, glasses: Math.round(ml / 250) };
+}
+
+/** The targets in use: your own number when set, otherwise the calculated one. */
+export function dailyTargets(p: BodyProfile): {
+  kcal: number | null;
+  protein: number | null;
+  waterMl: number | null;
+  custom: { kcal: boolean; protein: boolean; waterMl: boolean };
+} {
+  const calc = { kcal: calorieTarget(p)?.kcal ?? null, protein: proteinTarget(p), waterMl: hydration(p)?.ml ?? null };
+  return {
+    kcal: p.targets.kcal ?? calc.kcal,
+    protein: p.targets.protein ?? calc.protein,
+    waterMl: p.targets.waterMl ?? calc.waterMl,
+    custom: { kcal: p.targets.kcal !== undefined, protein: p.targets.protein !== undefined, waterMl: p.targets.waterMl !== undefined },
+  };
 }
 
 export function waistToHip(p: BodyProfile): number | null {

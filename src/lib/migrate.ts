@@ -24,6 +24,7 @@ export const SLICES = [
   'salahSettings',
   'cycleData',
   'notificationRules',
+  'nutritionEntries',
 ] as const satisfies readonly (keyof AppData)[];
 
 export type SliceKey = (typeof SLICES)[number];
