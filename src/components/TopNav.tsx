@@ -15,21 +15,37 @@ import { Popover } from './motion/Popover';
 /**
  * Primary navigation. One shared `layoutId` pill glides to the active tab on a
  * snappy spring and retargets mid-flight on rapid taps. On phones the strip
- * scrolls sideways with soft edge fades, uses short labels and 40 px targets,
- * and centres the active tab after each change.
+ * runs edge to edge and its tabs start at the left (after the safe-area
+ * inset); it scrolls sideways with soft edge fades, short labels and 40 px
+ * targets. A change scrolls only as far as needed to show the active tab with
+ * a peek of its neighbour, so the row stays anchored left (no centring jump).
+ * The pill lives inside the scroller, so it stays on its tab while scrolling.
  */
 function Tabs({ tab, onChange }: { tab: TabId; onChange: (t: TabId) => void }) {
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
   const scroller = useRef<HTMLDivElement>(null);
   const reduce = useReduceMotion();
 
+  const first = useRef(true);
   useEffect(() => {
     const el = refs.current[tab];
     const box = scroller.current;
+    const instant = first.current || reduce;
+    first.current = false;
     if (!el || !box || box.scrollWidth <= box.clientWidth) return;
-    // Scroll only the strip (scrollIntoView would also scroll the page).
-    const left = el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2;
-    box.scrollTo({ left, behavior: reduce ? 'auto' : 'smooth' });
+    // Scroll only the strip (scrollIntoView would also scroll the page), and only as far as needed.
+    const style = getComputedStyle(box);
+    const padL = parseFloat(style.paddingLeft) || 0;
+    const padR = parseFloat(style.paddingRight) || 0;
+    const peek = 28; // keep part of the neighbouring tab visible as a scroll cue
+    const b = box.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const start = r.left - b.left + box.scrollLeft; // tab's position in scroll coordinates
+    const end = start + r.width;
+    let left: number | null = null;
+    if (start - peek < box.scrollLeft + padL) left = Math.max(0, start - padL - peek);
+    else if (end + peek > box.scrollLeft + box.clientWidth - padR) left = end + peek + padR - box.clientWidth;
+    if (left !== null) box.scrollTo({ left, behavior: instant ? 'auto' : 'smooth' });
   }, [tab, reduce]);
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -48,9 +64,15 @@ function Tabs({ tab, onChange }: { tab: TabId; onChange: (t: TabId) => void }) {
   return (
     <div
       ref={scroller}
-      className="no-scrollbar -mx-4 overflow-x-auto overscroll-x-contain px-4 py-0.5 max-xl:[mask-image:linear-gradient(to_right,transparent,#000_14px,#000_calc(100%-14px),transparent)] sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0"
+      className={cx(
+        'no-scrollbar flex justify-start overflow-x-auto overscroll-x-contain py-0.5',
+        'max-xl:[mask-image:linear-gradient(to_right,transparent,#000_14px,#000_calc(100%-14px),transparent)]',
+        // Phones: bleed to the screen edges, tabs start after the left safe-area inset.
+        'max-sm:-mr-[max(1rem,env(safe-area-inset-right))] max-sm:-ml-[max(1rem,env(safe-area-inset-left))] max-sm:pr-[max(1rem,env(safe-area-inset-right))] max-sm:pl-[max(1rem,env(safe-area-inset-left))]',
+        'sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0',
+      )}
     >
-      <div role="tablist" aria-label="Sections" onKeyDown={onKeyDown} className="inline-flex rounded-full bg-strip p-1 transition-colors duration-500">
+      <div role="tablist" aria-label="Sections" onKeyDown={onKeyDown} className="flex w-max shrink-0 rounded-full bg-strip p-1 transition-colors duration-500">
         {TABS.map((t) => {
           const active = t.id === tab;
           return (
