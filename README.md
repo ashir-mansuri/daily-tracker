@@ -1,16 +1,3 @@
-# Daily: routine, wellness, gym, meals & money tracker
-
-React 19 + TypeScript + Tailwind CSS v4, with [Motion](https://motion.dev) for navigation and UI motion and `lucide-react` for icons.
-
-```bash
-npm install
-npm run dev            # http://localhost:5173
-npm run build          # typecheck + production build in dist/ (relative paths: any static host)
-npm run build:single   # one self-contained dist/index.html (+ manifest and icons)
-```
-
-On first visit the app loads a realistic sample week. **Settings → General** can reload the sample or clear all data. Clearing keeps the exercise library, split templates and your settings.
-
 ## What's in it
 
 | Tab | Highlights |
