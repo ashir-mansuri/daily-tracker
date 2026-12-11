@@ -1,0 +1,190 @@
+@import 'tailwindcss';
+
+/*
+  Design tokens. Warm, minimalist stone palette.
+  Tailwind v4 turns every --color-* here into utilities (bg-canvas, border-line, text-ink…).
+*/
+@theme {
+  --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-canvas: #faf8f5;
+  --color-card: #ffffff;
+  --color-line: #e8e2d9;
+  --color-line-strong: #d9d1c5;
+  --color-ink: #2b2723;
+  --color-ink-soft: #57514a;
+  --color-muted: #8a8279;
+  --color-subtle: #f3efe9;
+
+  /* Soft pill fills + their readable inks */
+  --color-sage-50: #eef2ea;
+  --color-sage-500: #6f8a65;
+  --color-sage-700: #4c6343;
+  --color-sand-50: #f8f0e2;
+  --color-sand-500: #c49a5a;
+  --color-sand-700: #8a6531;
+  --color-rose-50: #f7ebe8;
+  --color-rose-500: #c07a6c;
+  --color-rose-700: #8f4d40;
+  --color-sky-50: #e9eff4;
+  --color-sky-500: #6b8ca6;
+  --color-sky-700: #42647d;
+  --color-lilac-50: #efebf4;
+  --color-lilac-500: #8d7ca8;
+  --color-lilac-700: #63537d;
+
+  --shadow-card: 0 1px 2px rgb(43 39 35 / 0.04), 0 1px 1px rgb(43 39 35 / 0.02);
+  --shadow-pop: 0 12px 32px -8px rgb(43 39 35 / 0.18), 0 2px 6px rgb(43 39 35 / 0.06);
+}
+
+/* Unlayered CSS would beat Tailwind utilities, so resets live in @layer base
+   and the small custom classes in @layer components. */
+@layer base {
+/* Motion tokens mirrored for CSS (see src/motion/tokens.ts). */
+:root {
+  color-scheme: light;
+  --dur-micro: 120ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --press-scale: 0.97;
+}
+:root[data-reduce-motion='true'] {
+  --dur-micro: 0ms;
+  --press-scale: 1;
+}
+
+html {
+  scroll-padding-top: 140px;
+}
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+* {
+  min-width: 0;
+}
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+input,
+select,
+textarea,
+button {
+  font: inherit;
+  color: inherit;
+}
+/* Touch: no double-tap zoom delay or grey tap flash; iOS keeps text size on rotate. */
+button,
+a,
+input,
+select,
+textarea,
+label {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+input,
+select,
+textarea {
+  font-size: 16px; /* no iOS zoom on focus */
+}
+@media (min-width: 768px) {
+  input,
+  select,
+  textarea {
+    font-size: 14px;
+  }
+}
+}
+
+@layer components {
+/* Tactile press feedback for plain buttons (Motion handles the rest). */
+.press {
+  transition: scale var(--dur-micro) var(--ease-standard), background-color 150ms linear, color 150ms linear,
+    border-color 150ms linear;
+}
+.press:active {
+  scale: var(--press-scale);
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Rolling number (odometer) — from the motion-recipes RollingNumber recipe. */
+.rn {
+  --rn-cell: 1.15em;
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rn-visual {
+  display: inline-flex;
+  align-items: baseline;
+  user-select: none;
+}
+.rn-col {
+  position: relative;
+  display: inline-block;
+  line-height: var(--rn-cell);
+  height: var(--rn-cell);
+  mask-image: linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent);
+}
+.rn-sym {
+  display: inline-block;
+  line-height: var(--rn-cell);
+  clip-path: inset(0);
+}
+.rn-ghost {
+  visibility: hidden;
+}
+.rn-strip {
+  position: absolute;
+  inset: 0 0 auto 0;
+  display: block;
+  will-change: transform;
+}
+.rn-cell {
+  display: block;
+  height: var(--rn-cell);
+  line-height: var(--rn-cell);
+  text-align: center;
+}
+.sr-only-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The dialog grows from the click point: --origin is set in script. */
+.origin-panel {
+  transform-origin: var(--origin, 50% 50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press:active {
+    scale: 1;
+  }
+}
+}
