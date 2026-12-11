@@ -8,9 +8,13 @@ import type {
   CycleData,
   CycleMood,
   ExtraPrayerId,
+  FitnessGoal,
   FlowLevel,
+  HealthLog,
   ISODate,
+  MealSlot,
   NotificationRule,
+  NutritionEntry,
   PrayerId,
   PrayerLocation,
   SalahLog,
@@ -131,6 +135,17 @@ export const ACTIVITY_IDS = ACTIVITY_LEVELS.map((a) => a.id);
 
 export const BLOOD_GROUPS: BloodGroup[] = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
+/**
+ * Goals: calories relative to maintenance, protein in g per kg of reference
+ * body weight (goal weight when losing toward one, otherwise current).
+ */
+export const GOALS: { id: FitnessGoal; label: string; hint: string; kcalDelta: number; proteinPerKg: number }[] = [
+  { id: 'maintain', label: 'Maintain', hint: 'Keep weight steady', kcalDelta: 0, proteinPerKg: 1.6 },
+  { id: 'fat-loss', label: 'Fat loss', hint: 'About 500 kcal under maintenance', kcalDelta: -500, proteinPerKg: 2.0 },
+  { id: 'lean-gain', label: 'Lean gain / Recomp', hint: 'Small surplus, high protein', kcalDelta: 250, proteinPerKg: 1.8 },
+];
+export const GOAL_IDS = GOALS.map((g) => g.id);
+
 export function emptyBodyProfile(): BodyProfile {
   return {
     sex: null,
@@ -139,10 +154,22 @@ export function emptyBodyProfile(): BodyProfile {
     weightKg: null,
     goalWeightKg: null,
     activity: 'moderate',
+    goal: 'maintain',
     bloodGroup: null,
     measurements: {},
+    targets: {},
   };
 }
+
+/* ---------- Health factors ---------- */
+
+/** 1–5 scales, each with its own words so the numbers are never the only cue. */
+export const HEALTH_SCALES: { key: 'sleepQuality' | 'soreness' | 'stress' | 'readiness'; label: string; words: [string, string, string, string, string] }[] = [
+  { key: 'sleepQuality', label: 'Sleep quality', words: ['Poor', 'Restless', 'Okay', 'Good', 'Great'] },
+  { key: 'readiness', label: 'Readiness', words: ['Drained', 'Low', 'Okay', 'Ready', 'Charged'] },
+  { key: 'soreness', label: 'Soreness', words: ['None', 'Light', 'Some', 'Sore', 'Very sore'] },
+  { key: 'stress', label: 'Stress', words: ['Calm', 'Low', 'Some', 'High', 'Very high'] },
+];
 
 /* ---------- Cycle ---------- */
 
@@ -195,12 +222,37 @@ export function defaultNotificationRules(): NotificationRule[] {
       kind: 'custom',
       enabled: false,
       title: 'Body check-in',
-      body: 'Log your weight and measurements in Wellness.',
+      body: 'Log your weight and measurements in Body.',
       time: '09:00',
       days: [6],
     },
+    {
+      id: 'rem-meals',
+      kind: 'custom',
+      enabled: false,
+      title: 'Log your meals',
+      body: 'Add today’s food so calories and protein stay accurate.',
+      time: '20:30',
+      days: [0, 1, 2, 3, 4, 5, 6],
+    },
+    {
+      id: 'rem-health',
+      kind: 'custom',
+      enabled: false,
+      title: 'Health check-in',
+      body: 'Sleep, soreness, stress and readiness take ten seconds.',
+      time: '10:00',
+      days: [0, 1, 2, 3, 4, 5, 6],
+    },
   ];
 }
+
+/** One-tap presets for a new custom reminder. */
+export const REMINDER_PRESETS: { title: string; body: string; time: string }[] = [
+  { title: 'Hydration check', body: 'Time for a glass of water.', time: '11:00' },
+  { title: 'Log your meals', body: 'Add today’s food so calories and protein stay accurate.', time: '20:30' },
+  { title: 'Health check-in', body: 'Sleep, soreness, stress and readiness take ten seconds.', time: '10:00' },
+];
 
 /* ---------- Sample ---------- */
 
@@ -213,8 +265,10 @@ export function sampleWellness(today: ISODate) {
     weightKg: 61.5,
     goalWeightKg: 58,
     activity: 'moderate',
+    goal: 'fat-loss',
     bloodGroup: 'B+',
     measurements: { waistCm: 72, hipsCm: 96, chestCm: 86, armsCm: 27 },
+    targets: {},
   };
 
   const salahByDate: Record<ISODate, SalahLog> = {};
@@ -263,5 +317,90 @@ export function sampleWellness(today: ISODate) {
     asr: 'hanafi',
   };
 
-  return { bodyProfile, salahByDate, salahSettings, cycleData, notificationRules };
+  return { bodyProfile, salahByDate, salahSettings, cycleData, notificationRules, nutritionEntries: sampleNutrition(today), health: sampleHealth(today) };
+}
+
+/* ---------- Sample nutrition & health ---------- */
+
+/** Rough per-serving estimates for the sample meal plan's dishes. */
+const DISH_MACROS: Record<string, [kcal: number, protein: number, carbs: number, fat: number, fiber: number]> = {
+  'Overnight oats & berries': [350, 14, 55, 9, 8],
+  'Besan chilla': [280, 14, 30, 11, 6],
+  'Greek yogurt parfait': [300, 20, 38, 7, 4],
+  'Poha with peanuts': [330, 9, 52, 10, 4],
+  'Masala omelette & toast': [340, 20, 26, 17, 3],
+  'Banana pancakes': [420, 12, 68, 11, 4],
+  'Idli & sambar': [320, 12, 58, 4, 7],
+  'Dal, rice & kachumber': [520, 18, 86, 10, 10],
+  'Quinoa veggie bowl': [480, 17, 62, 17, 11],
+  'Leftover palak dal': [430, 20, 55, 13, 12],
+  'Egg salad sandwich': [410, 21, 36, 19, 4],
+  'Rajma bowl': [520, 21, 82, 11, 15],
+  'Brunch out': [650, 22, 70, 30, 6],
+  'Moong dal khichdi': [450, 17, 72, 9, 9],
+  'Apple + peanut butter': [270, 7, 28, 16, 6],
+  'Roasted chana': [180, 10, 27, 3, 8],
+  'Banana smoothie': [260, 10, 44, 5, 3],
+  'Trail mix': [240, 7, 18, 16, 3],
+  'Fruit chaat': [150, 2, 36, 1, 6],
+  Makhana: [140, 5, 22, 3, 2],
+  'Paneer tikka wraps': [560, 30, 52, 25, 7],
+  'Palak dal & rotis': [520, 22, 74, 14, 13],
+  'Veg pulao & raita': [540, 14, 86, 15, 6],
+  'Rajma chawal': [560, 20, 92, 11, 14],
+  'Pasta primavera': [580, 18, 86, 18, 8],
+  'Homemade pizza': [720, 30, 82, 30, 5],
+  'Soup + meal prep': [380, 22, 40, 12, 8],
+};
+const PLAN: Record<MealSlot, string>[] = [
+  { breakfast: 'Overnight oats & berries', lunch: 'Dal, rice & kachumber', snack: 'Apple + peanut butter', dinner: 'Paneer tikka wraps' },
+  { breakfast: 'Besan chilla', lunch: 'Quinoa veggie bowl', snack: 'Roasted chana', dinner: 'Palak dal & rotis' },
+  { breakfast: 'Greek yogurt parfait', lunch: 'Leftover palak dal', snack: 'Banana smoothie', dinner: 'Veg pulao & raita' },
+  { breakfast: 'Poha with peanuts', lunch: 'Egg salad sandwich', snack: 'Trail mix', dinner: 'Rajma chawal' },
+  { breakfast: 'Masala omelette & toast', lunch: 'Rajma bowl', snack: 'Fruit chaat', dinner: 'Pasta primavera' },
+  { breakfast: 'Banana pancakes', lunch: 'Brunch out', snack: '', dinner: 'Homemade pizza' },
+  { breakfast: 'Idli & sambar', lunch: 'Moong dal khichdi', snack: 'Makhana', dinner: 'Soup + meal prep' },
+];
+
+function entry(id: string, name: string, slot: MealSlot, m: [number, number, number, number, number]): NutritionEntry {
+  return { id, name, slot, kcal: m[0], protein: m[1], carbs: m[2], fat: m[3], fiber: m[4] };
+}
+
+/** Six full days of the meal plan (with chai and a protein shake on some), and today up to lunch. */
+function sampleNutrition(today: ISODate): Record<ISODate, NutritionEntry[]> {
+  const out: Record<ISODate, NutritionEntry[]> = {};
+  const wd = (iso: ISODate) => (new Date(`${iso}T12:00:00`).getDay() + 6) % 7;
+  for (let i = 6; i >= 0; i--) {
+    const d = addDays(today, -i);
+    const plan = PLAN[wd(d)];
+    const list: NutritionEntry[] = [];
+    const slots: MealSlot[] = i === 0 ? ['breakfast', 'lunch'] : ['breakfast', 'lunch', 'snack', 'dinner'];
+    for (const slot of slots) {
+      const name = plan[slot];
+      if (name && DISH_MACROS[name]) list.push(entry(`food-${d}-${slot}`, name, slot, DISH_MACROS[name]));
+    }
+    list.push(entry(`food-${d}-chai`, 'Masala chai', 'snack', [90, 3, 12, 3, 0]));
+    if (i % 2 === 1) list.push(entry(`food-${d}-whey`, 'Whey protein shake', 'snack', [130, 24, 4, 2, 1]));
+    out[d] = list;
+  }
+  return out;
+}
+
+function sampleHealth(today: ISODate): Record<ISODate, HealthLog> {
+  const rows: [number, number, number, number, number, number, number][] = [
+    // sleepHours, sleepQuality, soreness, stress, readiness, restingHr, steps
+    [8, 5, 1, 2, 5, 61, 11200],
+    [7.5, 4, 2, 3, 4, 63, 7800],
+    [6, 2, 3, 4, 2, 66, 4300],
+    [7, 4, 1, 2, 4, 60, 9100],
+    [8, 5, 2, 2, 4, 61, 10500],
+    [6.5, 3, 3, 3, 3, 64, 6400],
+    [7.5, 4, 2, 2, 4, 62, 8200],
+  ];
+  const out: Record<ISODate, HealthLog> = {};
+  rows.forEach(([sleepHours, sleepQuality, soreness, stress, readiness, restingHr, steps], i) => {
+    out[addDays(today, -(i + 1))] = { sleepHours, sleepQuality, soreness, stress, readiness, restingHr, steps };
+  });
+  out[today] = { sleepHours: 7.5, sleepQuality: 4, soreness: 2, stress: 2, readiness: 4, restingHr: 61, steps: 5400 };
+  return out;
 }

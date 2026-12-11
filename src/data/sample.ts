@@ -26,13 +26,14 @@ export const DEFAULT_PREFS: AppData['prefs'] = {
 };
 
 /** Wellness slices for a clean slate. */
-export function wellnessDefaults(): Pick<AppData, 'bodyProfile' | 'salahByDate' | 'salahSettings' | 'cycleData' | 'notificationRules'> {
+export function wellnessDefaults(): Pick<AppData, 'bodyProfile' | 'salahByDate' | 'salahSettings' | 'cycleData' | 'notificationRules' | 'nutritionEntries'> {
   return {
     bodyProfile: emptyBodyProfile(),
     salahByDate: {},
     salahSettings: defaultSalahSettings(),
     cycleData: emptyCycleData(),
     notificationRules: defaultNotificationRules(),
+    nutritionEntries: {},
   };
 }
 
@@ -434,6 +435,8 @@ export function createSampleData(now: Date): AppData {
       log.routineDone = [...r.morning, ...r.night, ...(skipHair ? [] : r.hair)].map((s) => s.id);
     }
   }
+  const { health, ...wellness } = sampleWellness(today);
+  for (const [date, h] of Object.entries(health)) byDate[date] = { ...(byDate[date] ?? emptyDayLog()), health: h };
   return {
     ...createEmptyData(),
     byDate,
@@ -449,7 +452,7 @@ export function createSampleData(now: Date): AppData {
     recipes: structuredClone(RECIPES),
     ...gymDefaults(),
     workouts: sampleWorkouts(today),
-    ...sampleWellness(today),
+    ...wellness,
   };
 }
 
