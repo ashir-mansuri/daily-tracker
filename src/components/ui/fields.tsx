@@ -23,6 +23,7 @@ export function NumberField({
   integer = false,
   className,
   hideLabel = false,
+  autoFocus = false,
 }: {
   label: string;
   value: number | null;
@@ -34,6 +35,7 @@ export function NumberField({
   integer?: boolean;
   className?: string;
   hideLabel?: boolean;
+  autoFocus?: boolean;
 }) {
   const id = useId();
   const [text, setText] = useState(format(value));
@@ -66,6 +68,7 @@ export function NumberField({
           id={id}
           inputMode={min < 0 ? 'text' : integer ? 'numeric' : 'decimal'}
           autoComplete="off"
+          autoFocus={autoFocus}
           value={text}
           placeholder={placeholder}
           aria-invalid={error ? true : undefined}
