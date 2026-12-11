@@ -3,6 +3,7 @@ import { cycleDayType } from '../lib/cycle';
 import { addDays, daysBetween, startOfWeek, toISO } from '../lib/date';
 import type { AppData, Bill, CalendarEvent, DayLog, DayTypeId, ISODate, Routine, SpendEntry, Templates } from '../types';
 import { EXERCISES, SPLITS, TRAINING_PLAN, sampleWorkouts } from './gymLibrary';
+import { defaultNotificationRules, defaultSalahSettings, emptyBodyProfile, emptyCycleData, sampleWellness } from './wellness';
 
 /**
  * Realistic sample data, built relative to "today" so it always looks current.
@@ -19,7 +20,21 @@ export const DEFAULT_PREFS: AppData['prefs'] = {
   ratesPerUSD: { ...DEFAULT_RATES_PER_USD },
   ratesUpdatedAt: DEFAULT_RATES_DATE,
   weightUnit: 'kg',
+  heightUnit: 'cm',
+  theme: 'auto',
+  reminderChime: false,
 };
+
+/** Wellness slices for a clean slate. */
+export function wellnessDefaults(): Pick<AppData, 'bodyProfile' | 'salahByDate' | 'salahSettings' | 'cycleData' | 'notificationRules'> {
+  return {
+    bodyProfile: emptyBodyProfile(),
+    salahByDate: {},
+    salahSettings: defaultSalahSettings(),
+    cycleData: emptyCycleData(),
+    notificationRules: defaultNotificationRules(),
+  };
+}
 
 /** Gym library and split templates survive "Clear all data"; logged workouts do not. */
 export function gymDefaults(): Pick<AppData, 'exercises' | 'splits' | 'trainingPlan' | 'workouts'> {
@@ -66,6 +81,7 @@ export function createEmptyData(): AppData {
     prefs: { ...DEFAULT_PREFS },
     recipes: {},
     ...gymDefaults(),
+    ...wellnessDefaults(),
   };
 }
 
@@ -433,6 +449,7 @@ export function createSampleData(now: Date): AppData {
     recipes: structuredClone(RECIPES),
     ...gymDefaults(),
     workouts: sampleWorkouts(today),
+    ...sampleWellness(today),
   };
 }
 

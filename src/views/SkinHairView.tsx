@@ -1,9 +1,10 @@
 import { useId, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ChevronLeft, ChevronRight, Plus, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Droplet, Plus, X } from 'lucide-react';
 import { DAY_TYPE_BY_ID, DAY_TYPES, ROUTINE_SLOTS, TONE } from '../config';
 import { addDays, formatLong, relativeDay } from '../lib/date';
 import { cx } from '../lib/format';
+import { cycleHint } from '../lib/period';
 import { dayTypeFor, getDay } from '../lib/selectors';
 import { ease, spring } from '../motion/tokens';
 import { useReduceMotion } from '../motion/reduced-motion';
@@ -42,6 +43,7 @@ export function SkinHairView({ date, setDate, today }: ViewProps) {
   const type = dayTypeFor(data, date);
   const def = DAY_TYPE_BY_ID[type];
   const routine = data.routinesByDayType[type];
+  const hint = cycleHint(data, date);
   const typeIndex = DAY_TYPES.findIndex((d) => d.id === type);
   const dir = useSlideDirection(typeIndex) * (useReduceMotion() ? 0 : 1);
 
@@ -63,6 +65,12 @@ export function SkinHairView({ date, setDate, today }: ViewProps) {
             </div>
             <h1 className="mt-1 text-[28px] leading-tight font-semibold tracking-[-0.02em]">Skin & Hair</h1>
             <p className="mt-1 text-sm text-muted">{def.description}</p>
+            {hint && (
+              <p className="mt-2 flex max-w-[52ch] items-start gap-2 rounded-xl bg-rose-50 px-3 py-2 text-[13px] text-rose-700">
+                <Droplet className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                {hint.skin}
+              </p>
+            )}
           </div>
           <div className="w-full max-w-[240px] min-w-[180px] max-sm:max-w-none">
             <div className="flex items-baseline justify-between">

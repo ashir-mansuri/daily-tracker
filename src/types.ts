@@ -174,6 +174,9 @@ export interface CalendarEvent {
 /* ---------- Preferences ---------- */
 
 export type WeightUnit = 'kg' | 'lbs';
+export type HeightUnit = 'cm' | 'ftin';
+/** 'auto' turns the floral theme on when the body profile says Female. */
+export type ThemeMode = 'auto' | 'floral' | 'classic';
 
 export interface Prefs {
   reduceMotion: boolean;
@@ -187,7 +190,131 @@ export interface Prefs {
   ratesPerUSD: Record<CurrencyCode, number>;
   ratesUpdatedAt: ISODate;
   weightUnit: WeightUnit;
+  heightUnit: HeightUnit;
+  theme: ThemeMode;
+  /** Soft two-note chime when a reminder fires while the app is open. */
+  reminderChime: boolean;
 }
+
+/* ---------- Body profile ---------- */
+
+export type Sex = 'male' | 'female';
+export type ActivityLevel = 'sedentary' | 'light' | 'moderate' | 'active' | 'very-active';
+export type BloodGroup = 'A+' | 'A-' | 'B+' | 'B-' | 'AB+' | 'AB-' | 'O+' | 'O-';
+
+/** Optional tape measurements, all in cm. */
+export interface BodyMeasurements {
+  waistCm?: number;
+  hipsCm?: number;
+  chestCm?: number;
+  armsCm?: number;
+}
+
+/** Stored in metric (cm, kg); shown in prefs.heightUnit / prefs.weightUnit (shared with Gym). */
+export interface BodyProfile {
+  sex: Sex | null;
+  age: number | null;
+  heightCm: number | null;
+  weightKg: number | null;
+  goalWeightKg: number | null;
+  activity: ActivityLevel;
+  bloodGroup: BloodGroup | null;
+  measurements: BodyMeasurements;
+}
+
+/* ---------- Salah ---------- */
+
+export type PrayerId = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
+export type ExtraPrayerId = 'sunnah' | 'tahajjud' | 'witr';
+/** A prayer with no entry is "Not yet". */
+export type PrayerStatus = 'on-time' | 'late';
+
+export interface SalahLog {
+  prayers: Partial<Record<PrayerId, PrayerStatus>>;
+  extras: ExtraPrayerId[];
+}
+
+export type CalcMethod =
+  | 'MuslimWorldLeague'
+  | 'Karachi'
+  | 'NorthAmerica'
+  | 'Egyptian'
+  | 'UmmAlQura'
+  | 'Dubai'
+  | 'Kuwait'
+  | 'Qatar'
+  | 'Singapore'
+  | 'Turkey'
+  | 'Tehran'
+  | 'MoonsightingCommittee';
+
+export interface PrayerLocation {
+  name: string;
+  lat: number;
+  lng: number;
+}
+
+export interface SalahSettings {
+  /** 'auto' calculates from the location (offline); without a location it falls back to manual times. */
+  mode: 'auto' | 'manual';
+  location: PrayerLocation | null;
+  method: CalcMethod;
+  asr: 'standard' | 'hanafi';
+  manualTimes: Record<PrayerId, string>; // 'HH:mm'
+}
+
+/* ---------- Cycle ---------- */
+
+export type FlowLevel = 'none' | 'light' | 'medium' | 'heavy';
+export type CrampLevel = 'none' | 'mild' | 'moderate' | 'strong';
+export type CycleMood = 'calm' | 'happy' | 'energetic' | 'irritable' | 'low' | 'anxious';
+
+export interface CycleDayLog {
+  flow?: FlowLevel;
+  cramps?: CrampLevel;
+  mood?: CycleMood;
+  spotting?: boolean;
+}
+
+export interface CycleData {
+  lastPeriodStart: ISODate | null;
+  /** Average cycle length in days, 21–40. */
+  cycleLength: number;
+  /** Average period length in days, 2–10. */
+  periodLength: number;
+  /** Earlier logged period starts, newest first (kept for the calendar strip). */
+  pastStarts: ISODate[];
+  logs: Record<ISODate, CycleDayLog>;
+}
+
+/* ---------- Reminders ---------- */
+
+interface RuleBase {
+  id: string;
+  enabled: boolean;
+}
+export interface SalahRule extends RuleBase {
+  kind: 'salah';
+  prayer: PrayerId;
+  /** Minutes before the prayer time (0 = at the time). */
+  offsetMin: number;
+}
+export interface CycleRule extends RuleBase {
+  kind: 'cycle';
+  event: 'period' | 'ovulation';
+  /** Days before the expected date (0 = on the day). */
+  daysBefore: number;
+  time: string; // 'HH:mm'
+}
+export interface CustomRule extends RuleBase {
+  kind: 'custom';
+  title: string;
+  body: string;
+  time: string; // 'HH:mm'
+  /** Weekdays it repeats on, 0 = Monday … 6 = Sunday. */
+  days: number[];
+}
+export type NotificationRule = SalahRule | CycleRule | CustomRule;
 
 /* ---------- Gym ---------- */
 
@@ -296,6 +423,11 @@ export interface AppData {
   /** Index 0 = Monday … 6 = Sunday: a split id, or null for rest. */
   trainingPlan: (string | null)[];
   workouts: Record<ISODate, WorkoutSession>;
+  bodyProfile: BodyProfile;
+  salahByDate: Record<ISODate, SalahLog>;
+  salahSettings: SalahSettings;
+  cycleData: CycleData;
+  notificationRules: NotificationRule[];
 }
 
-export type TabId = 'today' | 'calendar' | 'groceries' | 'skin-hair' | 'products' | 'money' | 'gym';
+export type TabId = 'today' | 'calendar' | 'groceries' | 'skin-hair' | 'products' | 'money' | 'gym' | 'wellness';

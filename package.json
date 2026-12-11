@@ -1,6 +1,7 @@
 {
   "name": "daily-tracker",
   "version": "1.0.0",
+  "license": "MIT",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -9,6 +10,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "adhan": "4.4.6",
     "lucide-react": "^1.89.0",
     "motion": "^15.0.2",
     "react": "^19.3.1",

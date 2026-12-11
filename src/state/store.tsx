@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { createEmptyData, createSampleData, DEFAULT_PREFS, emptyDayLog, gymDefaults } from '../data/sample';
+import { createEmptyData, createSampleData, DEFAULT_PREFS, emptyDayLog, gymDefaults, wellnessDefaults } from '../data/sample';
+import { emptySalahLog } from '../data/wellness';
 import { toCents } from '../lib/currency';
 import { newId } from '../lib/format';
 import { entryFor, exerciseMap, lastLoad, newSet, sessionFromSplit, trainingFor } from '../lib/gym';
@@ -10,7 +11,19 @@ import { billStatus, currentOccurrence } from '../lib/selectors';
 import type {
   AppData,
   Bill,
+  BodyMeasurements,
+  BodyProfile,
   CalendarEvent,
+  CycleData,
+  CycleDayLog,
+  ExtraPrayerId,
+  HeightUnit,
+  NotificationRule,
+  PrayerId,
+  PrayerStatus,
+  SalahLog,
+  SalahSettings,
+  ThemeMode,
   CurrencyCode,
   DayLog,
   DayTypeId,
@@ -269,7 +282,66 @@ function useActions(setData: (fn: Updater<AppData>) => void) {
         return created;
       },
 
+      /* ----- Body profile ----- */
+      setBodyProfile: (patch: Partial<Omit<BodyProfile, 'measurements'>>) =>
+        set('bodyProfile', (b) => ({ ...b, ...patch })),
+      setMeasurement: (key: keyof BodyMeasurements, cm: number | undefined) =>
+        set('bodyProfile', (b) => {
+          const measurements = { ...b.measurements, [key]: cm };
+          if (cm === undefined) delete measurements[key];
+          return { ...b, measurements };
+        }),
+
+      /* ----- Salah ----- */
+      /** null clears the prayer back to "Not yet". */
+      setPrayerStatus: (date: ISODate, prayer: PrayerId, status: PrayerStatus | null) =>
+        set('salahByDate', (all) => {
+          const log: SalahLog = all[date] ?? emptySalahLog();
+          const prayers = { ...log.prayers };
+          if (status) prayers[prayer] = status;
+          else delete prayers[prayer];
+          return { ...all, [date]: { ...log, prayers } };
+        }),
+      toggleExtraPrayer: (date: ISODate, extra: ExtraPrayerId) =>
+        set('salahByDate', (all) => {
+          const log: SalahLog = all[date] ?? emptySalahLog();
+          return { ...all, [date]: { ...log, extras: toggleIn(log.extras, extra) as ExtraPrayerId[] } };
+        }),
+      setSalahSettings: (patch: Partial<SalahSettings>) => set('salahSettings', (s) => ({ ...s, ...patch })),
+      setManualPrayerTime: (prayer: PrayerId, time: string) =>
+        set('salahSettings', (s) => ({ ...s, manualTimes: { ...s.manualTimes, [prayer]: time } })),
+
+      /* ----- Cycle ----- */
+      setCycle: (patch: Partial<Pick<CycleData, 'lastPeriodStart' | 'cycleLength' | 'periodLength'>>) =>
+        set('cycleData', (c) => ({ ...c, ...patch, pastStarts: c.pastStarts.filter((d) => d !== (patch.lastPeriodStart ?? c.lastPeriodStart)) })),
+      /** "Period started" on a date: the newest start becomes the current one, the rest move to history. */
+      logPeriodStart: (date: ISODate) =>
+        set('cycleData', (c) => {
+          const starts = [...new Set([date, ...(c.lastPeriodStart ? [c.lastPeriodStart] : []), ...c.pastStarts])].sort((a, b) =>
+            b.localeCompare(a),
+          );
+          return { ...c, lastPeriodStart: starts[0], pastStarts: starts.slice(1, 25) };
+        }),
+      setCycleLog: (date: ISODate, patch: Partial<CycleDayLog>) =>
+        set('cycleData', (c) => {
+          const next: CycleDayLog = { ...c.logs[date], ...patch };
+          for (const k of Object.keys(next) as (keyof CycleDayLog)[]) if (next[k] === undefined) delete next[k];
+          const logs = { ...c.logs, [date]: next };
+          if (Object.keys(next).length === 0) delete logs[date];
+          return { ...c, logs };
+        }),
+
+      /* ----- Reminders ----- */
+      addRule: (rule: NotificationRule) => set('notificationRules', (list) => [...list, { ...rule, id: newId('rem') }]),
+      updateRule: (id: string, patch: Partial<NotificationRule>) =>
+        set('notificationRules', (list) => list.map((r) => (r.id === id ? ({ ...r, ...patch } as NotificationRule) : r))),
+      removeRule: (id: string) => set('notificationRules', (list) => list.filter((r) => r.id !== id)),
+
       /* ----- Preferences & data ----- */
+      setHeightUnit: (heightUnit: HeightUnit) => set('prefs', (p) => ({ ...p, heightUnit })),
+      setTheme: (theme: ThemeMode) => set('prefs', (p) => ({ ...p, theme })),
+      setReminderChime: (reminderChime: boolean) => set('prefs', (p) => ({ ...p, reminderChime })),
+      setWaterGoal: (glasses: number) => set('prefs', (p) => ({ ...p, waterGoal: Math.max(1, Math.min(20, Math.round(glasses))) })),
       setReduceMotion: (on: boolean) => set('prefs', (p) => ({ ...p, reduceMotion: on })),
       setWeightUnit: (weightUnit: WeightUnit) => set('prefs', (p) => ({ ...p, weightUnit })),
       setDisplayCurrency: (displayCurrency: CurrencyCode) => set('prefs', (p) => ({ ...p, displayCurrency })),
@@ -282,7 +354,10 @@ function useActions(setData: (fn: Updater<AppData>) => void) {
         setData((d) => ({
           ...createEmptyData(),
           ...gymDefaults(),
+          ...wellnessDefaults(),
           prefs: { ...d.prefs },
+          // Location and calculation method are settings, like prefs: they stay.
+          salahSettings: d.salahSettings,
         })),
       /** Replace everything (restore from Drive or a JSON import). */
       replaceAll: (next: AppData) => setData(() => next),

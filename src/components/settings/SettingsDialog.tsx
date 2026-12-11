@@ -24,7 +24,7 @@ import { useReduceMotion, useSystemReducedMotion } from '../../motion/reduced-mo
 import { useSlideDirection } from '../WeekStrip';
 import { useStore } from '../../state/store';
 import { useSync } from '../../state/sync';
-import type { AppData, CurrencyCode } from '../../types';
+import type { AppData, CurrencyCode, HeightUnit, ThemeMode } from '../../types';
 import { Dialog, useDialog, type DialogController } from '../motion/Dialog';
 import { Segmented } from '../motion/Segmented';
 import { Toggle } from '../motion/Toggle';
@@ -145,6 +145,31 @@ function GeneralSection({
           options={[
             { value: 'kg', label: 'kg' },
             { value: 'lbs', label: 'lbs' },
+          ]}
+        />
+      </Row>
+      <Row title="Height unit" hint="Body profile height and measurements.">
+        <Segmented<HeightUnit>
+          ariaLabel="Height unit"
+          size="xs"
+          value={data.prefs.heightUnit}
+          onChange={actions.setHeightUnit}
+          options={[
+            { value: 'cm', label: 'cm' },
+            { value: 'ftin', label: 'ft·in', ariaLabel: 'Feet and inches' },
+          ]}
+        />
+      </Row>
+      <Row title="Theme" hint="Auto switches to the floral theme when your body profile is Female.">
+        <Segmented<ThemeMode>
+          ariaLabel="Theme"
+          size="xs"
+          value={data.prefs.theme}
+          onChange={actions.setTheme}
+          options={[
+            { value: 'auto', label: 'Auto' },
+            { value: 'floral', label: 'Floral', indicatorClassName: 'bg-[#fcb0ac]', activeTextClassName: 'text-[#5c3a37]' },
+            { value: 'classic', label: 'Classic' },
           ]}
         />
       </Row>

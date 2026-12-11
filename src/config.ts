@@ -7,6 +7,7 @@ import {
   Droplets,
   Dumbbell,
   Flower2,
+  HeartPulse,
   House,
   Leaf,
   type LucideIcon,
@@ -42,12 +43,14 @@ import type {
 } from './types';
 
 /** `short` is used on phones, where the tab strip scrolls. */
-export const TABS: { id: TabId; label: string; short: string; icon: LucideIcon }[] = [
+/** `mid` (optional) is used on laptop widths where eight full labels don't fit. */
+export const TABS: { id: TabId; label: string; short: string; mid?: string; icon: LucideIcon }[] = [
   { id: 'today', label: 'Today', short: 'Today', icon: Sun },
   { id: 'calendar', label: 'Calendar', short: 'Calendar', icon: CalendarDays },
-  { id: 'groceries', label: 'Groceries & Meal Plan', short: 'Meals', icon: ShoppingBasket },
+  { id: 'groceries', label: 'Groceries & Meal Plan', short: 'Meals', mid: 'Groceries', icon: ShoppingBasket },
   { id: 'skin-hair', label: 'Skin & Hair', short: 'Skin & Hair', icon: Sparkles },
   { id: 'gym', label: 'Gym', short: 'Gym', icon: Dumbbell },
+  { id: 'wellness', label: 'Wellness', short: 'Wellness', icon: HeartPulse },
   { id: 'products', label: 'Products', short: 'Products', icon: Package },
   { id: 'money', label: 'Money', short: 'Money', icon: Wallet },
 ];

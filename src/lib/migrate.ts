@@ -19,6 +19,11 @@ export const SLICES = [
   'splits',
   'trainingPlan',
   'workouts',
+  'bodyProfile',
+  'salahByDate',
+  'salahSettings',
+  'cycleData',
+  'notificationRules',
 ] as const satisfies readonly (keyof AppData)[];
 
 export type SliceKey = (typeof SLICES)[number];

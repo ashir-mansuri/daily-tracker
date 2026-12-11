@@ -15,7 +15,10 @@ import { TrackersCard } from './TrackersCard';
 import { HabitsCard, IntentionsCard, NotesCard, RemindersCard, RoutineSummaryCard } from './SideWidgets';
 import { WorkoutCard } from './WorkoutCard';
 import { trainingFor } from '../../lib/gym';
-import { Dumbbell } from 'lucide-react';
+import { cycleHint } from '../../lib/period';
+import { salahInUse } from '../../lib/prayer';
+import { Droplet, Dumbbell } from 'lucide-react';
+import { SalahTodayCard } from './SalahTodayCard';
 
 export function TodayView({ date, setDate, today, goTo }: ViewProps) {
   const { data } = useStore();
@@ -23,6 +26,7 @@ export function TodayView({ date, setDate, today, goTo }: ViewProps) {
   const session = data.workouts[date];
   const training = session ? (data.splits.find((s) => s.id === session.splitId) ?? null) : trainingFor(data, date).split;
   const c = completionFor(data, date);
+  const hint = cycleHint(data, date);
   const week = useMemo(
     () => new Map(weekDates(date).map((d) => [d, completionFor(data, d).overall.pct])),
     [data, date],
@@ -78,6 +82,21 @@ export function TodayView({ date, setDate, today, goTo }: ViewProps) {
               </span>
               <span className="text-sm text-muted">{def.description}</span>
             </div>
+            <AnimatePresence initial={false}>
+              {hint && (
+                <motion.p
+                  key="cycle-hint"
+                  className="mt-2.5 flex items-start gap-2 rounded-xl bg-rose-50 px-3 py-2 text-[13px] text-rose-700"
+                  initial={{ opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0 }}
+                  transition={spring.snappy}
+                >
+                  <Droplet className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                  {hint.today}
+                </motion.p>
+              )}
+            </AnimatePresence>
             <div className="mt-5">
               <WeekStrip
                 date={date}
@@ -135,6 +154,7 @@ export function TodayView({ date, setDate, today, goTo }: ViewProps) {
         </div>
         <aside className="space-y-5" aria-label="Side widgets">
           <WorkoutCard date={date} goTo={goTo} />
+          {salahInUse(data, today) && <SalahTodayCard date={date} today={today} goTo={goTo} />}
           <RemindersCard today={today} goTo={goTo} />
           <HabitsCard date={date} />
           <RoutineSummaryCard date={date} goTo={goTo} />

@@ -48,12 +48,11 @@ function Tabs({ tab, onChange }: { tab: TabId; onChange: (t: TabId) => void }) {
   return (
     <div
       ref={scroller}
-      className="no-scrollbar -mx-4 overflow-x-auto overscroll-x-contain px-4 py-0.5 max-lg:[mask-image:linear-gradient(to_right,transparent,#000_14px,#000_calc(100%-14px),transparent)] sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0"
+      className="no-scrollbar -mx-4 overflow-x-auto overscroll-x-contain px-4 py-0.5 max-xl:[mask-image:linear-gradient(to_right,transparent,#000_14px,#000_calc(100%-14px),transparent)] sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0"
     >
-      <div role="tablist" aria-label="Sections" onKeyDown={onKeyDown} className="inline-flex rounded-full bg-subtle p-1">
+      <div role="tablist" aria-label="Sections" onKeyDown={onKeyDown} className="inline-flex rounded-full bg-strip p-1 transition-colors duration-500">
         {TABS.map((t) => {
           const active = t.id === tab;
-          const Icon = t.icon;
           return (
             <button
               key={t.id}
@@ -70,7 +69,7 @@ function Tabs({ tab, onChange }: { tab: TabId; onChange: (t: TabId) => void }) {
               onClick={() => onChange(t.id)}
               className={cx(
                 'press group relative z-0 flex h-10 items-center gap-1.5 rounded-full px-3.5 text-[13.5px] font-medium whitespace-nowrap lg:h-9',
-                active ? 'text-ink' : 'text-muted hover:text-ink',
+                active ? 'text-ink' : 'text-strip-ink hover:text-ink',
               )}
             >
               {active ? (
@@ -82,9 +81,9 @@ function Tabs({ tab, onChange }: { tab: TabId; onChange: (t: TabId) => void }) {
               ) : (
                 <span className="absolute inset-0 -z-20 rounded-full bg-white/0 transition-colors duration-150 group-hover:bg-white/55" />
               )}
-              <Icon className="hidden size-3.5 xl:block" strokeWidth={2} aria-hidden />
               <span className="sm:hidden">{t.short}</span>
-              <span className="max-sm:hidden">{t.label}</span>
+              <span className="max-sm:hidden min-[1440px]:hidden">{t.mid ?? t.label}</span>
+              <span className="hidden min-[1440px]:inline">{t.label}</span>
             </button>
           );
         })}
@@ -293,7 +292,7 @@ export function TopNav({
   onOpenSettings: (e: MouseEvent<HTMLButtonElement>) => void;
 }) {
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-canvas/85 pt-[env(safe-area-inset-top)] backdrop-blur-md supports-[backdrop-filter]:bg-canvas/75">
+    <header className="sticky top-0 z-40 border-b border-line bg-canvas/85 pt-[env(safe-area-inset-top)] backdrop-blur-md transition-colors duration-500 supports-[backdrop-filter]:bg-canvas/75">
       <div className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-4 gap-y-2 py-2.5 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] sm:pl-[max(1.5rem,env(safe-area-inset-left))]">
         <a href="#today" onClick={(e) => (e.preventDefault(), onTab('today'))} className="flex h-10 items-center gap-2.5 rounded-xl">
           <span className="grid size-8 place-items-center rounded-xl bg-ink text-white" aria-hidden>

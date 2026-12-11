@@ -33,6 +33,11 @@
   --color-lilac-500: #8d7ca8;
   --color-lilac-700: #63537d;
 
+  /* Text and the tab strip sitting directly on the canvas (the floral theme re-points these). */
+  --color-on-canvas: #8a8279;
+  --color-strip: #f3efe9;
+  --color-strip-ink: #8a8279;
+
   --shadow-card: 0 1px 2px rgb(43 39 35 / 0.04), 0 1px 1px rgb(43 39 35 / 0.02);
   --shadow-pop: 0 12px 32px -8px rgb(43 39 35 / 0.18), 0 2px 6px rgb(43 39 35 / 0.06);
 }
@@ -54,6 +59,22 @@
 
 html {
   scroll-padding-top: 140px;
+}
+
+/*
+  Floral theme (auto when the body profile is Female, or chosen in Settings).
+  Cards stay solid white with the usual inks (14.8:1); only what sits directly
+  on the #FCB0AC canvas changes, to a deep rose that keeps 5.6:1 contrast.
+*/
+:root[data-theme='floral'] {
+  --color-canvas: #fcb0ac;
+  --color-on-canvas: #5c3a37;
+  --color-strip: rgb(255 255 255 / 0.6);
+  --color-strip-ink: #6b3f3b;
+}
+/* The canvas colour fades between themes (colour only, so it's kept under reduced motion). */
+:root.theme-ready body {
+  transition: background-color 450ms var(--ease-standard);
 }
 body {
   margin: 0;
@@ -182,9 +203,55 @@ textarea {
   transform-origin: var(--origin, 50% 50%);
 }
 
+/* Floral backdrop: a fixed, non-interactive layer under everything. */
+.floral-layer {
+  --fs: 1;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+@media (max-width: 640px) {
+  .floral-layer {
+    --fs: 0.62;
+  }
+}
+.floral-flower {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: calc(var(--size) * var(--fs));
+  aspect-ratio: 1;
+  translate: -50% -50%;
+}
+.floral-flower > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  rotate: var(--r);
+  animation: floral-sway var(--dur) ease-in-out var(--delay) infinite;
+  will-change: transform;
+}
+@keyframes floral-sway {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0) rotate(5deg);
+  }
+}
+:root[data-reduce-motion='true'] .floral-flower > svg {
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .press:active {
     scale: 1;
+  }
+  .floral-flower > svg {
+    animation: none;
   }
 }
 }

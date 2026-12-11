@@ -6,6 +6,7 @@
 | Calendar | Month grid with routine dots, bills due, finished workouts and events; day agenda; add events |
 | Groceries & Meal Plan | Shopping list that guesses categories, weekly meal grid (a day-pill pager on phones with swipe), **Send ingredients to Groceries** with Undo |
 | Skin & Hair | Four day types across Morning Skin, Night Skin and Hair columns |
+| Wellness | **Body profile** (sex, age, height in cm or ft·in, weight and goal in kg or lbs shared with Gym, activity, blood group, optional measurements) with BMI, daily calories and hydration. **Salah tracker**: Fajr, Dhuhr, Asr, Maghrib, Isha as On time / Late (Qada) / Not yet, optional Sunnah, Tahajjud and Witr, completion ring, 7-day consistency and streak, prayer times calculated offline or set manually. **Cycle, Ovulation & Period** (shown when the profile is Female): cycle day and phase, ovulation day, fertile window, next period with countdown, two-month calendar, daily flow, cramps, mood and spotting. **Reminders**: Salah, cycle and custom reminders with system notifications, in-app alerts, an optional chime and a calendar (.ics) export |
 | Gym | Split templates (Push, Pull, Legs, Upper, Lower, Full Body, Cardio & Mobility), weekly plan, live logger for strength (sets × reps × load in kg or lbs, rest timer, previous best), cardio (duration, distance, calories, interval timer) and mobility (rounds, hold timer), session notes, history |
 | Products | Inventory by category, Got it / To buy. Flipping a To buy item to Got it offers to **log the expense in Money** |
 | Money | Bills and expenses in INR, USD, EUR, GBP or CAD, converted to your display currency across KPI cards, the weekly chart and rolling numbers. Rows in another currency show a badge with the converted amount |
@@ -19,11 +20,19 @@ src/
   types.ts                  The whole data model (AppData)
   data/sample.ts            Sample data, empty state, recipes
   data/gymLibrary.ts        Exercise library, split templates, weekly plan, sample sessions
+  data/wellness.ts          Prayers, methods, built-in cities, activity levels, cycle options, defaults, sample
   state/store.tsx           StoreProvider + the typed `actions` object (every mutation lives here)
   state/useMoney.ts         Display-currency helpers (convert, format, odometer format)
   state/sync.tsx            Google Drive sync state: connect, back up, restore, auto backup
+  state/notifications.tsx   Reminder scheduler, notification permission, service worker, chime
   lib/currency.ts           Currencies, default rates, conversion, formatting
   lib/gym.ts                Loads (kg/lbs), previous best, session progress, templates → sessions
+  lib/body.ts               BMI, Mifflin–St Jeor calories, hydration, unit conversions
+  lib/prayer.ts             Prayer times (adhan, offline), next prayer, streaks
+  lib/period.ts             Cycle day, phases, ovulation, fertile window, predictions, gentle hints
+  lib/reminders.ts          Reminder occurrences for a day
+  lib/ics.ts                Calendar (.ics) export
+  lib/validate.ts           Field-level validation of every slice (storage, imports, Drive restores)
   lib/migrate.ts            Slice list + migration of older saved data
   lib/backup.ts             Backup file format, validation (parseBackup)
   lib/storage.ts            StorageAdapter (localStorage, in-memory fallback)
@@ -32,8 +41,9 @@ src/
   motion/                   Tokens (durations, curves, springs) and the reduced-motion switch
   components/               TopNav, WeekStrip, settings, motion primitives (Dialog, Popover, Segmented,
                             Check, Progress, RollingNumber, Toast, Toggle), UI primitives, money inputs
-  views/                    today/, CalendarView, GroceriesView, SkinHairView, gym/, ProductsView, money/
-public/                     manifest.json, app icons (192, 512, maskable, apple-touch-icon)
+  components/FloralBackdrop.tsx   Floral theme switch and the botanical background layer
+  views/                    today/, CalendarView, GroceriesView, SkinHairView, gym/, wellness/, ProductsView, money/
+public/                     manifest.json, app icons (192, 512, maskable, apple-touch-icon), sw.js (notifications only)
 ```
 
 ## Data, persistence and backends
@@ -47,6 +57,20 @@ To use your own server as the main store, implement `StorageAdapter` (`load`, `s
 - The display currency and exchange rates are under **Settings → Currency**. Rates are stored as units per 1 USD and edited as "1 EUR = x INR". Defaults are mid-market rates from early December 2026. Nothing is fetched live.
 - Each bill and expense stores its own `currency`. KPI cards, weekly totals, the chart, the budget line and the odometers all go through `useMoney().toDisplay()`.
 - Each currency formats in its home locale: ₹1,24,900 · $1,249 · €1,249 · £1,249.
+
+## Wellness, Salah and cycle
+
+- **Body profile** is stored in metric and shown in your units. The weight unit is the same setting as the Gym tab's. Calories use Mifflin–St Jeor × activity, nudged −500 kcal toward a lower goal or +300 toward a higher one (never below 1,200 / 1,500 kcal). Hydration is about 35 ml per kg plus extra for activity, and **Use as Today's goal** copies it into the Today water tracker. These are general estimates, not medical advice.
+- **Prayer times** are calculated on the device with [adhan](https://github.com/batoulapps/adhan-js) (MIT), so they work offline. Pick one of the built-in cities, use your location, or type coordinates, then a calculation method and Standard or Hanafi Asr. Without a location, or on polar days, the manual times are used. Times are shown in the device's time zone. Salah logs are stored per date (`salahByDate`), so history is kept.
+- **Cycle tracking** appears when the profile is Female. Ovulation is estimated 14 days before the next period, and the fertile window runs from 5 days before to 1 day after. If no new period is logged after a full cycle, the app marks its dates as predicted. On period days, Today and Skin & Hair show a gentle hint. These are calendar estimates, not medical advice or contraception.
+- **Floral theme:** with **Theme: Auto** (Settings → General, or the Body profile card), a Female profile switches the canvas to `#FCB0AC` with scattered flowers. **Floral** or **Classic** overrides it. Cards stay solid white with the usual text colours, and text sitting directly on the pink uses a deep rose (5.6:1 contrast). The flowers can't be tapped and stay still under reduced motion.
+
+## Reminders & notifications
+
+- Turn reminders on per prayer (at the time or 5–30 min before), for the expected period and the ovulation window, or add your own with a title, time and repeat days.
+- While the app is open, a due reminder shows an in-app alert, with an optional chime. Salah alerts have a one-tap **Prayed** button. With permission, the service worker (`public/sw.js`) also shows a system notification when the app is in the background. Each reminder fires once.
+- **Allow notifications** asks for permission from a button tap, as iOS requires. On iPhone, notifications need the app added to the Home Screen first (Safari → Share → Add to Home Screen, iOS 16.4+); the card shows these steps.
+- Browsers can't schedule notifications for a closed app without a push server. **Download calendar alerts (.ics)** adds the reminders to your phone's calendar instead (Salah for the next 30 days, the next three cycles, custom reminders as weekly repeats), so they alert on the lock screen. Download again after changing times.
 
 ## Google Drive backup & sync
 
@@ -64,7 +88,7 @@ Without Drive, **Export JSON**, **Copy JSON**, **Import file** and **Paste JSON*
 - `manifest.json`, `apple-touch-icon.png` and the Apple web-app meta tags let you **Add to Home Screen** from Safari. The app then opens standalone with a warm status bar.
 - The layout respects `env(safe-area-inset-*)`: header, side insets, the bottom quick-add bar, the rest timer and dialogs.
 - On phones the tab strip scrolls with edge fades and centres the active tab. Money shows KPIs in a 2 × 2 grid with Weekly Spending first, and tapping a bar slides in that day's breakdown. Groceries shows a day-pill meal pager and a quick-add bar fixed at the bottom.
-- There's no service worker, so the app needs a connection to load. Data is stored locally either way. Home Screen apps on iOS keep their own storage, separate from Safari, so back up or export before switching.
+- The service worker only handles notifications and caches nothing, so the app needs a connection to load. Data is stored locally either way. Home Screen apps on iOS keep their own storage, separate from Safari, so back up or export before switching.
 
 ## Motion
 
@@ -72,6 +96,7 @@ Without Drive, **Export JSON**, **Copy JSON**, **Import file** and **Paste JSON*
 - **View transitions:** direction-aware slide plus fade with `popLayout`, so the new view starts at once. Exits are about 30% shorter than entrances.
 - **Feedback:** checkmarks draw themselves, progress bars move by translate on springs, money and counts roll like odometers, toasts spring from the nearest edge, and the rest timer rises from the thumb zone.
 - **Dialogs and menus:** dialogs grow from the click point, menus from their trigger's corner. Escape closes the top one, and focus returns to the trigger.
+- **Wellness:** choosing Female lifts the cycle card into place while the cards below glide to their new spots (position-only layout animation, so text never stretches), and the canvas fades to the floral theme. Salah status pills glide between Not yet / On time / Late, and the row mark pops. The cycle-day highlight slides between day pills, and reminder switches spring.
 - **Reduced motion:** the OS setting or Settings → Reduce motion turns travel and scale into fades. Colour and state feedback stay.
 
 ## Deploying (e.g. GitHub Pages)

@@ -10,9 +10,35 @@
  */
 import { DAY_TYPES, GROCERY_CATEGORIES, MOODS, PRODUCT_CATEGORIES } from '../config';
 import { createEmptyData, DEFAULT_PREFS, emptyRoutine } from '../data/sample';
+import {
+  ACTIVITY_IDS,
+  BLOOD_GROUPS,
+  CALC_METHOD_IDS,
+  CRAMP_LEVELS,
+  CYCLE_LIMITS,
+  CYCLE_MOODS,
+  defaultSalahSettings,
+  emptyBodyProfile,
+  emptyCycleData,
+  EXTRA_IDS,
+  FLOW_LEVELS,
+  PRAYER_IDS,
+} from '../data/wellness';
 import type {
   AppData,
   Bill,
+  BodyMeasurements,
+  BodyProfile,
+  CustomRule,
+  CycleData,
+  CycleDayLog,
+  CycleRule,
+  NotificationRule,
+  PrayerLocation,
+  PrayerStatus,
+  SalahLog,
+  SalahRule,
+  SalahSettings,
   CalendarEvent,
   CurrencyCode,
   DayLog,
@@ -264,7 +290,172 @@ const prefs = (x: unknown): Prefs => {
     ) as Record<CurrencyCode, number>,
     ratesUpdatedAt: isoDate(p.ratesUpdatedAt) ?? DEFAULT_PREFS.ratesUpdatedAt,
     weightUnit: oneOf(['kg', 'lbs'] as const)(p.weightUnit) ?? DEFAULT_PREFS.weightUnit,
+    heightUnit: oneOf(['cm', 'ftin'] as const)(p.heightUnit) ?? DEFAULT_PREFS.heightUnit,
+    theme: oneOf(['auto', 'floral', 'classic'] as const)(p.theme) ?? DEFAULT_PREFS.theme,
+    reminderChime: bool(p.reminderChime) ?? DEFAULT_PREFS.reminderChime,
   };
+};
+
+/* ---------- wellness slices ---------- */
+
+/**
+ * Settings-like slices are rebuilt field by field: a bad field falls back to its
+ * default (and is counted), so one wrong value never discards the whole profile.
+ */
+function field<T>(raw: unknown, v: V<T>, fallback: T): T {
+  if (raw === undefined) return fallback;
+  const ok = v(raw);
+  if (ok === undefined) {
+    dropped++;
+    return fallback;
+  }
+  return ok;
+}
+const nonEmpty =
+  (max: number): V<string> =>
+  (x) => {
+    const t = str(max)(x)?.trim();
+    return t ? t : undefined;
+  };
+/** Sorted, de-duplicated list (weekdays, extras, dates). */
+const uniq = <T,>(list: T[] | undefined) => (list ? [...new Set(list)] : undefined);
+
+const bodyProfile = (x: unknown): BodyProfile => {
+  const def = emptyBodyProfile();
+  if (x === undefined) return def;
+  if (!isObj(x)) {
+    dropped++;
+    return def;
+  }
+  const m = isObj(x.measurements) ? x.measurements : {};
+  const cm = num(10, 300);
+  const measurements: BodyMeasurements = {};
+  for (const key of ['waistCm', 'hipsCm', 'chestCm', 'armsCm'] as const) {
+    const value = field(m[key], cm, undefined);
+    if (value !== undefined) measurements[key] = value;
+  }
+  return {
+    sex: field(x.sex, nullable(oneOf(['male', 'female'] as const)), def.sex),
+    age: field(x.age, nullable(int(1, 120)), def.age),
+    heightCm: field(x.heightCm, nullable(num(50, 272)), def.heightCm),
+    weightKg: field(x.weightKg, nullable(num(2, 640)), def.weightKg),
+    goalWeightKg: field(x.goalWeightKg, nullable(num(2, 640)), def.goalWeightKg),
+    activity: field(x.activity, oneOf(ACTIVITY_IDS), def.activity),
+    bloodGroup: field(x.bloodGroup, nullable(oneOf(BLOOD_GROUPS)), def.bloodGroup),
+    measurements,
+  };
+};
+
+const prayerStatus = oneOf<PrayerStatus>(['on-time', 'late']);
+const salahLog: V<SalahLog> = (x) => {
+  if (!isObj(x)) return undefined;
+  const raw = isObj(x.prayers) ? x.prayers : {};
+  const prayers: SalahLog['prayers'] = {};
+  // Only the five known keys are read, so stray keys (even __proto__) are ignored.
+  for (const id of PRAYER_IDS) {
+    if (raw[id] === undefined) continue;
+    const s = prayerStatus(raw[id]);
+    if (s) prayers[id] = s;
+    else dropped++;
+  }
+  const extras = uniq(arrayOf(oneOf(EXTRA_IDS), 10)(x.extras)) ?? [];
+  return { prayers, extras };
+};
+
+const location = shape<PrayerLocation>({ name: nonEmpty(80), lat: num(-90, 90), lng: num(-180, 180) });
+const salahSettings = (x: unknown): SalahSettings => {
+  const def = defaultSalahSettings();
+  if (x === undefined) return def;
+  if (!isObj(x)) {
+    dropped++;
+    return def;
+  }
+  const times = isObj(x.manualTimes) ? x.manualTimes : {};
+  return {
+    mode: field(x.mode, oneOf(['auto', 'manual'] as const), def.mode),
+    location: field(x.location, nullable(location), def.location),
+    method: field(x.method, oneOf(CALC_METHOD_IDS), def.method),
+    asr: field(x.asr, oneOf(['standard', 'hanafi'] as const), def.asr),
+    manualTimes: Object.fromEntries(PRAYER_IDS.map((p) => [p, field(times[p], hhmm, def.manualTimes[p])])) as SalahSettings['manualTimes'],
+  };
+};
+
+const cycleDayLog = shape<CycleDayLog>(
+  {
+    flow: oneOf(FLOW_LEVELS.map((f) => f.id)),
+    cramps: oneOf(CRAMP_LEVELS.map((c) => c.id)),
+    mood: oneOf(CYCLE_MOODS.map((m) => m.id)),
+    spotting: bool,
+  },
+  ['flow', 'cramps', 'mood', 'spotting'],
+);
+const cycleData = (x: unknown): CycleData => {
+  const def = emptyCycleData();
+  if (x === undefined) return def;
+  if (!isObj(x)) {
+    dropped++;
+    return def;
+  }
+  const [cMin, cMax] = CYCLE_LIMITS.cycle;
+  const [pMin, pMax] = CYCLE_LIMITS.period;
+  const last = field(x.lastPeriodStart, nullable(isoDate), def.lastPeriodStart);
+  const past = (uniq(field(x.pastStarts, arrayOf(isoDate, 60), def.pastStarts)) ?? [])
+    .filter((d) => d !== last)
+    .sort((a, b) => b.localeCompare(a));
+  return {
+    lastPeriodStart: last,
+    cycleLength: field(x.cycleLength, int(cMin, cMax), def.cycleLength),
+    periodLength: field(x.periodLength, int(pMin, pMax), def.periodLength),
+    pastStarts: past,
+    logs: field(x.logs, recordOf(isoDate, cycleDayLog, 3700), def.logs),
+  };
+};
+
+const ruleBase = { id, enabled: orDefault(false, bool) };
+const salahRule = shape<SalahRule>({
+  ...ruleBase,
+  kind: oneOf(['salah'] as const),
+  prayer: oneOf(PRAYER_IDS),
+  offsetMin: orDefault(0, int(0, 120)),
+});
+const cycleRule = shape<CycleRule>({
+  ...ruleBase,
+  kind: oneOf(['cycle'] as const),
+  event: oneOf(['period', 'ovulation'] as const),
+  daysBefore: orDefault(0, int(0, 14)),
+  time: hhmm,
+});
+const customRule: V<CustomRule> = (x) => {
+  const r = shape<CustomRule>({
+    ...ruleBase,
+    kind: oneOf(['custom'] as const),
+    title: nonEmpty(80),
+    body: orDefault('', str(200)),
+    time: hhmm,
+    days: arrayOf(int(0, 6), 7),
+  })(x);
+  return r && { ...r, days: (uniq(r.days) ?? []).sort((a, b) => a - b) };
+};
+const notificationRule: V<NotificationRule> = (x) => {
+  if (!isObj(x)) return undefined;
+  if (x.kind === 'salah') return salahRule(x);
+  if (x.kind === 'cycle') return cycleRule(x);
+  if (x.kind === 'custom') return customRule(x);
+  return undefined;
+};
+/** Unique ids, so toggling one rule can never flip another. */
+const notificationRules: V<NotificationRule[]> = (x) => {
+  const list = arrayOf(notificationRule, 100)(x);
+  if (!list) return undefined;
+  const seen = new Set<string>();
+  return list.filter((r) => {
+    if (seen.has(r.id)) {
+      dropped++;
+      return false;
+    }
+    seen.add(r.id);
+    return true;
+  });
 };
 
 const dishKey = (k: unknown) => (typeof k === 'string' && k.length > 0 && k.length <= TEXT ? k : undefined);
@@ -374,6 +565,11 @@ export function validateAppData(input: Record<string, unknown>): { data: AppData
     // Cross-reference: a plan day pointing at a deleted split becomes a rest day.
     trainingPlan: plan.length === 7 ? plan.map((p) => (p && splitIds.has(p) ? p : null)) : base.trainingPlan,
     workouts: pick('workouts', recordOf(isoDate, session, 3700), base.workouts),
+    bodyProfile: bodyProfile(input.bodyProfile),
+    salahByDate: pick('salahByDate', recordOf(isoDate, salahLog, 3700), base.salahByDate),
+    salahSettings: salahSettings(input.salahSettings),
+    cycleData: cycleData(input.cycleData),
+    notificationRules: pick('notificationRules', notificationRules, base.notificationRules),
   };
   return { data, dropped };
 }

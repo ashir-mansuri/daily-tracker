@@ -9,6 +9,7 @@ import { ease, spring } from './motion/tokens';
 import { ReduceMotionProvider, useSystemReducedMotion } from './motion/reduced-motion';
 import { StoreProvider, useStore } from './state/store';
 import { SyncProvider } from './state/sync';
+import { NotificationsProvider } from './state/notifications';
 import type { ISODate, TabId } from './types';
 import { Dialog, useDialog } from './components/motion/Dialog';
 import { ToastProvider } from './components/motion/Toast';
@@ -17,6 +18,9 @@ import { TopNav } from './components/TopNav';
 import { useSlideDirection } from './components/WeekStrip';
 import { Button } from './components/ui/primitives';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { FloralBackdrop, isFloral, useThemeSync } from './components/FloralBackdrop';
+import { ReminderBanners } from './components/ReminderBanners';
+import { WellnessView } from './views/wellness/WellnessView';
 import { CalendarView } from './views/CalendarView';
 import { GroceriesView } from './views/GroceriesView';
 import { GymView } from './views/gym/GymView';
@@ -75,12 +79,17 @@ export default function App() {
 function Shell() {
   const { data } = useStore();
   const systemReduce = useSystemReducedMotion();
+  const floral = isFloral(data);
+  useThemeSync(floral);
   return (
     <ReduceMotionProvider force={data.prefs.reduceMotion}>
       <ToastProvider>
-        <RestTimerProvider>
-          <Main reduce={data.prefs.reduceMotion || systemReduce} />
-        </RestTimerProvider>
+        <NotificationsProvider>
+          <RestTimerProvider>
+            <FloralBackdrop on={floral} />
+            <Main reduce={data.prefs.reduceMotion || systemReduce} />
+          </RestTimerProvider>
+        </NotificationsProvider>
       </ToastProvider>
     </ReduceMotionProvider>
   );
@@ -127,6 +136,7 @@ function Main({ reduce }: { reduce: boolean }) {
     groceries: <GroceriesView {...props} />,
     'skin-hair': <SkinHairView {...props} />,
     gym: <GymView {...props} />,
+    wellness: <WellnessView {...props} />,
     products: <ProductsView today={today} />,
     money: <MoneyView {...props} />,
   };
@@ -181,10 +191,12 @@ function Main({ reduce }: { reduce: boolean }) {
         </AnimatePresence>
       </main>
 
-      <footer className="mx-auto max-w-[1240px] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(2.5rem,calc(env(safe-area-inset-bottom)+1.5rem))] pl-[max(1rem,env(safe-area-inset-left))] text-xs text-muted sm:px-6">
+      <footer className="mx-auto max-w-[1240px] pr-[max(1rem,env(safe-area-inset-right))] pb-[max(2.5rem,calc(env(safe-area-inset-bottom)+1.5rem))] pl-[max(1rem,env(safe-area-inset-left))] text-xs text-on-canvas transition-colors duration-500 sm:px-6">
         Starts with sample data on first visit. Everything you change is saved in this browser; back it up to Google Drive or a JSON file
         from Settings.
       </footer>
+
+      <ReminderBanners goTo={goTo} />
 
       <SettingsDialog dialog={settingsDialog} onLoadSample={openFromSettings(sampleDialog)} onClear={openFromSettings(clearDialog)} />
 
