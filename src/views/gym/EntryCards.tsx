@@ -66,7 +66,7 @@ export function NumberCell({
       }}
       onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
       className={cx(
-        'tnum h-10 w-full min-w-0 rounded-lg border border-line bg-white px-2 text-center text-[15px] outline-none placeholder:text-muted/60 focus:border-ink-soft focus:ring-3 focus:ring-ink/8',
+        'tnum h-10 w-full min-w-0 rounded-lg border border-line bg-field px-2 text-center text-[15px] outline-none placeholder:text-muted/60 focus:border-ink-soft focus:ring-3 focus:ring-ink/8',
         className,
       )}
     />
@@ -362,7 +362,7 @@ function DoneToggle({ done, onToggle }: { done: boolean; onToggle: () => void })
       onClick={onToggle}
       className={cx(
         'press flex h-10 items-center gap-2 rounded-full border px-3.5 text-[13px] font-semibold',
-        done ? 'border-sage-500/40 bg-sage-50 text-sage-700' : 'border-line bg-white hover:bg-subtle',
+        done ? 'border-sage-500/40 bg-sage-50 text-sage-700' : 'border-line bg-field hover:bg-subtle',
       )}
     >
       <CheckMark checked={done} size={18} />

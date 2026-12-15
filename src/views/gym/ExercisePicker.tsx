@@ -66,7 +66,7 @@ export function ExercisePicker({ onPick, recentIds = [] }: { onPick: (ex: Exerci
             onClick={() => setMuscle(m)}
             className={cx(
               'press h-8 shrink-0 rounded-full border px-3 text-xs font-medium',
-              muscle === m ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink-soft hover:bg-subtle',
+              muscle === m ? 'border-ink bg-ink text-on-ink' : 'border-line bg-field text-ink-soft hover:bg-subtle',
             )}
           >
             {m === 'all' ? 'Any muscle' : m}
@@ -170,7 +170,7 @@ function CustomExerciseForm({ onCreate, onCancel }: { onCreate: (ex: Omit<Exerci
       </div>
       {kind === 'strength' && (
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={weighted} onChange={(e) => setWeighted(e.target.checked)} className="size-4 accent-[#2b2723]" />
+          <input type="checkbox" checked={weighted} onChange={(e) => setWeighted(e.target.checked)} className="size-4 accent-ink" />
           Uses external load (uncheck for bodyweight)
         </label>
       )}

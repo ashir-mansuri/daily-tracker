@@ -134,14 +134,14 @@ function RestPill({ rest, setRest }: { rest: RestState; setRest: (r: RestState |
       initial={{ opacity: 0, y: 24, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1, transition: { ...spring.snappy, opacity: { duration: 0.15 } } }}
       exit={{ opacity: 0, y: 16, transition: { duration: 0.16, ease: ease.accelerate } }}
-      className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.75rem+var(--bottom-bar-h,0px))] z-[110] mx-auto flex max-w-sm items-center gap-3 rounded-2xl bg-ink px-3 py-2.5 text-white shadow-pop md:inset-x-auto md:right-6 md:bottom-6"
+      className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.75rem+var(--bottom-bar-h,0px))] z-[110] mx-auto flex max-w-sm items-center gap-3 rounded-2xl bg-ink px-3 py-2.5 text-on-ink shadow-pop md:inset-x-auto md:right-6 md:bottom-6"
     >
-      <span className="relative grid place-items-center text-sage-50">
+      <span className="relative grid place-items-center text-on-ink/90">
         <Ring progress={rest.total ? remaining / rest.total : 0} />
         <Timer className="absolute size-4" aria-hidden />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-xs text-white/70">{done ? 'Rest done, next set' : `Rest · ${rest.label}`}</span>
+        <span className="block text-xs text-on-ink/70">{done ? 'Rest done, next set' : `Rest · ${rest.label}`}</span>
         <span className="tnum block text-xl leading-tight font-semibold" aria-live="off">
           {formatClock(remaining)}
         </span>
@@ -150,7 +150,7 @@ function RestPill({ rest, setRest }: { rest: RestState; setRest: (r: RestState |
         <button
           type="button"
           onClick={() => setRest({ ...rest, endAt: rest.endAt + 15_000, total: rest.total + 15 })}
-          className="press flex h-9 items-center gap-1 rounded-full bg-white/15 px-3 text-[13px] font-semibold hover:bg-white/25"
+          className="press flex h-9 items-center gap-1 rounded-full bg-on-ink/15 px-3 text-[13px] font-semibold hover:bg-on-ink/25"
         >
           <Plus className="size-3.5" aria-hidden />
           15s
@@ -160,7 +160,7 @@ function RestPill({ rest, setRest }: { rest: RestState; setRest: (r: RestState |
         type="button"
         onClick={() => setRest(null)}
         aria-label={done ? 'Dismiss rest timer' : 'Skip rest'}
-        className="press grid size-9 place-items-center rounded-full bg-white/15 hover:bg-white/25"
+        className="press grid size-9 place-items-center rounded-full bg-on-ink/15 hover:bg-on-ink/25"
       >
         <SkipForward className="size-4" aria-hidden />
       </button>
@@ -276,7 +276,7 @@ export function IntervalTimer({
           <p className="text-xs font-medium tracking-wide text-ink-soft uppercase">
             {finished ? 'Done' : idle ? 'Ready' : isWork ? 'Work' : 'Rest'}
           </p>
-          <p className="tnum text-[32px] leading-none font-semibold tracking-[-0.02em]">{formatClock(idle ? config.workSec : segRemaining)}</p>
+          <p className="stat-num tnum text-[32px] leading-none font-semibold tracking-[-0.02em]">{formatClock(idle ? config.workSec : segRemaining)}</p>
           <p className="mt-1 text-xs text-muted">
             {config.rounds} × {config.workSec}s / {config.restSec}s · {formatClock(total)}
           </p>
@@ -308,7 +308,7 @@ export function IntervalTimer({
                 max={key === 'rounds' ? 50 : 600}
                 value={config[key]}
                 onChange={(e) => onConfig({ ...config, [key]: Math.max(key === 'restSec' ? 0 : 1, Number(e.target.value) || 0) })}
-                className="tnum mt-1 h-9 w-full rounded-lg border border-line bg-white px-2 text-[15px] outline-none focus:border-ink-soft"
+                className="tnum mt-1 h-9 w-full rounded-lg border border-line bg-field px-2 text-[15px] outline-none focus:border-ink-soft"
               />
             </label>
           ))}
@@ -346,7 +346,7 @@ export function HoldTimer({ seconds, onDone, label }: { seconds: number; onDone:
       aria-label={endAt ? `Stop ${label} hold` : `Start ${seconds} second hold for ${label}`}
       className={cx(
         'press relative flex h-10 items-center gap-2 overflow-hidden rounded-full border px-3.5 text-[13px] font-semibold',
-        endAt ? 'border-sage-500/40 bg-sage-50 text-sage-700' : 'border-line bg-white hover:bg-subtle',
+        endAt ? 'border-sage-500/40 bg-sage-50 text-sage-700' : 'border-line bg-field hover:bg-subtle',
       )}
     >
       {endAt && (
