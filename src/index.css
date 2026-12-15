@@ -1,4 +1,7 @@
 @import 'tailwindcss';
+/* Dot-matrix numerals for the glass themes (OFL, 4 KB). Browsers fetch a font only when
+   text uses it, so other themes never download it. */
+@import '@fontsource/doto/latin-800.css';
 
 /*
   Design tokens. Warm, minimalist stone palette.
@@ -9,6 +12,17 @@
 
   --color-canvas: #faf8f5;
   --color-card: #ffffff;
+  /* Controls and chips sitting on a card, and pop-up surfaces (menus, dialogs, banners). */
+  --color-field: #ffffff;
+  --color-pop: #ffffff;
+  /* Text on an ink fill (primary buttons, toasts, the selected day), on the white
+     pill of tabs and segmented controls, and on accent fills. Themes re-point these. */
+  --color-on-ink: #ffffff;
+  --color-on-pill: #2b2723;
+  --color-on-accent: #ffffff;
+  --color-hover: rgb(255 255 255 / 0.55);
+  --color-bar: #cdc3b5;
+  --color-bar-hover: #b9ad9c;
   --color-line: #e8e2d9;
   --color-line-strong: #d9d1c5;
   --color-ink: #2b2723;
@@ -72,6 +86,140 @@ html {
   --color-strip: rgb(255 255 255 / 0.6);
   --color-strip-ink: #6b3f3b;
 }
+/*
+  Glass themes (Fuchsia, Ocean, Emerald, Violet, Sunset), chosen in Settings or
+  the Body profile; <html> gets data-glass. A deep colour canvas with soft glows,
+  see-through frosted cards with thin white edges and a top highlight, white
+  text, and white pills for whatever is selected. Pop-ups stay nearly opaque so
+  they read over busy content. Each colour sets only its canvas, glow, shadow
+  tint and the deep ink used on white pills. Contrast is checked per theme at
+  the lightest point of the cards: body text 7:1+, muted text 4.5:1+.
+*/
+:root[data-glass] {
+  color-scheme: dark;
+  --color-card: rgb(255 255 255 / 0.09);
+  --color-field: rgb(255 255 255 / 0.11);
+  --color-line: rgb(255 255 255 / 0.2);
+  --color-line-strong: rgb(255 255 255 / 0.45);
+  --color-ink: #ffffff;
+  --color-ink-soft: rgb(255 255 255 / 0.93);
+  --color-muted: rgb(255 255 255 / 0.84);
+  --color-subtle: rgb(255 255 255 / 0.08);
+  --color-hover: rgb(255 255 255 / 0.16);
+  --color-bar: rgb(255 255 255 / 0.32);
+  --color-bar-hover: rgb(255 255 255 / 0.5);
+
+  /* Soft pills become frosted chips; accents become light jewel tones that glow on the deep canvas. */
+  --color-sage-50: rgb(255 255 255 / 0.1);
+  --color-sage-500: #8ef0c4;
+  --color-sage-700: #e0fff1;
+  --color-sand-50: rgb(255 255 255 / 0.1);
+  --color-sand-500: #ffd37a;
+  --color-sand-700: #fff2d4;
+  --color-rose-50: rgb(255 255 255 / 0.1);
+  --color-rose-500: #ffa3b8;
+  --color-rose-700: #ffe9ef;
+  --color-sky-50: rgb(255 255 255 / 0.1);
+  --color-sky-500: #9fd6ff;
+  --color-sky-700: #e8f5ff;
+  --color-lilac-50: rgb(255 255 255 / 0.1);
+  --color-lilac-500: #d9bcff;
+  --color-lilac-700: #f5edff;
+
+  --color-on-canvas: rgb(255 255 255 / 0.86);
+  --color-strip: rgb(255 255 255 / 0.14);
+  --color-strip-ink: rgb(255 255 255 / 0.86);
+
+  --shadow-card: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 14px 34px -18px rgb(var(--glass-shade) / 0.6);
+  --shadow-pop: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 24px 60px -14px rgb(var(--glass-shade) / 0.7);
+}
+:root[data-theme='fuchsia'] {
+  --color-canvas: #8e0f52;
+  --color-pop: rgb(112 8 64 / 0.96);
+  --color-on-ink: #8c0d50;
+  --color-on-pill: #8c0d50;
+  --color-on-accent: #6e0a3f;
+  --glass-shade: 60 0 32;
+  --glow-1: rgb(226 40 140 / 0.32);
+  --glow-2: rgb(214 34 134 / 0.26);
+  --glow-floor: rgb(60 0 34 / 0.6);
+  --glow-from: #9c1262;
+  --glow-to: #64083a;
+  --orb-a: rgb(222 40 146 / 0.16);
+  --orb-b: rgb(176 16 104 / 0.3);
+}
+:root[data-theme='ocean'] {
+  --color-canvas: #0c3f78;
+  --color-pop: rgb(8 44 88 / 0.96);
+  --color-on-ink: #0c3f78;
+  --color-on-pill: #0c3f78;
+  --color-on-accent: #062a52;
+  --glass-shade: 2 18 40;
+  --glow-1: rgb(30 120 220 / 0.3);
+  --glow-2: rgb(24 100 200 / 0.26);
+  --glow-floor: rgb(2 20 45 / 0.6);
+  --glow-from: #0f4d8c;
+  --glow-to: #072a52;
+  --orb-a: rgb(40 140 235 / 0.16);
+  --orb-b: rgb(10 76 160 / 0.3);
+}
+:root[data-theme='emerald'] {
+  --color-canvas: #074837;
+  --color-pop: rgb(4 54 40 / 0.96);
+  --color-on-ink: #074837;
+  --color-on-pill: #074837;
+  --color-on-accent: #033024;
+  --glass-shade: 0 26 18;
+  --glow-1: rgb(16 140 98 / 0.22);
+  --glow-2: rgb(10 120 88 / 0.2);
+  --glow-floor: rgb(0 28 18 / 0.6);
+  --glow-from: #095a43;
+  --glow-to: #032e24;
+  --orb-a: rgb(20 150 104 / 0.12);
+  --orb-b: rgb(6 84 60 / 0.3);
+}
+:root[data-theme='violet'] {
+  --color-canvas: #4a1a91;
+  --color-pop: rgb(58 20 116 / 0.96);
+  --color-on-ink: #4a1a91;
+  --color-on-pill: #4a1a91;
+  --color-on-accent: #2c0f58;
+  --glass-shade: 24 6 52;
+  --glow-1: rgb(150 90 240 / 0.28);
+  --glow-2: rgb(120 60 220 / 0.24);
+  --glow-floor: rgb(20 5 45 / 0.6);
+  --glow-from: #5821a6;
+  --glow-to: #2e0f5e;
+  --orb-a: rgb(150 100 255 / 0.16);
+  --orb-b: rgb(90 40 180 / 0.3);
+}
+:root[data-theme='sunset'] {
+  --color-canvas: #7d270c;
+  --color-pop: rgb(100 31 9 / 0.96);
+  --color-on-ink: #7d270c;
+  --color-on-pill: #7d270c;
+  --color-on-accent: #541905;
+  --glass-shade: 48 12 0;
+  --glow-1: rgb(220 84 28 / 0.22);
+  --glow-2: rgb(210 56 66 / 0.2);
+  --glow-floor: rgb(46 9 0 / 0.6);
+  --glow-from: #8f3210;
+  --glow-to: #561806;
+  --orb-a: rgb(230 110 36 / 0.12);
+  --orb-b: rgb(160 36 26 / 0.3);
+}
+:root[data-glass] body {
+  background: var(--color-canvas);
+}
+:root[data-glass] ::selection {
+  background: rgb(255 255 255 / 0.85);
+  color: var(--color-on-pill);
+}
+:root[data-glass] input[type='checkbox'],
+:root[data-glass] input[type='radio'] {
+  accent-color: #ffffff;
+}
+
 /* The canvas colour fades between themes (colour only, so it's kept under reduced motion). */
 :root.theme-ready body {
   transition: background-color 450ms var(--ease-standard);
@@ -130,6 +278,71 @@ textarea {
 }
 
 @layer components {
+/* Glass themes: inside a dot-matrix stat, everything except the number itself (units,
+   "/ target", captions, pills) stays in the text face. In this layer so each
+   element's own weight utility (font-normal, font-medium) still applies. */
+:root[data-glass] .stat-num :not(.rn, .rn *) {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: normal;
+}
+/* Glass themes: frosted glass. Every pop-up and fixed bar is portalled to <body>, so the
+   blur's new containing block never traps a fixed child. */
+:root[data-glass] .bg-card,
+:root[data-glass] .bg-pop {
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+/* Glass canvas: light pooling at the top, a darker floor; each theme supplies the colours. */
+.glow-canvas {
+  background:
+    radial-gradient(60% 45% at 12% -5%, var(--glow-1), transparent 70%),
+    radial-gradient(45% 40% at 100% 15%, var(--glow-2), transparent 70%),
+    radial-gradient(80% 55% at 50% 115%, var(--glow-floor), transparent 70%),
+    linear-gradient(165deg, var(--glow-from) 0%, var(--color-canvas) 48%, var(--glow-to) 100%);
+}
+/* Glass glow orbs: slow drift by transform; frozen under reduced motion. */
+.glow-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(60px);
+  will-change: transform;
+}
+.glow-orb-a {
+  top: 8%;
+  left: -10%;
+  width: 46vmax;
+  height: 46vmax;
+  background: var(--orb-a);
+  animation: glow-drift-a 26s ease-in-out infinite alternate;
+}
+.glow-orb-b {
+  right: -12%;
+  bottom: -8%;
+  width: 40vmax;
+  height: 40vmax;
+  background: var(--orb-b);
+  animation: glow-drift-b 32s ease-in-out infinite alternate;
+}
+@keyframes glow-drift-a {
+  to {
+    transform: translate3d(14vw, 10vh, 0) scale(1.12);
+  }
+}
+@keyframes glow-drift-b {
+  to {
+    transform: translate3d(-12vw, -14vh, 0) scale(0.92);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glow-orb {
+    animation: none;
+  }
+}
+:root[data-reduce-motion='true'] .glow-orb {
+  animation: none;
+}
+
 /* Tactile press feedback for plain buttons (Motion handles the rest). */
 .press {
   transition: scale var(--dur-micro) var(--ease-standard), background-color 150ms linear, color 150ms linear,
@@ -254,4 +467,21 @@ textarea {
     animation: none;
   }
 }
+}
+
+/* Glass themes: headline numbers in a dot-matrix face (Doto, used only by these themes).
+   Unlayered on purpose, so it wins over the font-semibold / tracking utilities.
+   Doto's dots carry wide side bearings, so it's tracked in a little. */
+:root[data-glass] .stat-num,
+:root[data-glass] .stat-num .rn {
+  font-family: 'Doto', var(--font-sans);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+/* While a finger drags the menu drawer, don't select text under it. */
+:root.is-dragging,
+:root.is-dragging * {
+  user-select: none;
+  -webkit-user-select: none;
 }

@@ -189,7 +189,8 @@ export interface CalendarEvent {
 export type WeightUnit = 'kg' | 'lbs';
 export type HeightUnit = 'cm' | 'ftin';
 /** 'auto' turns the floral theme on when the body profile says Female. */
-export type ThemeMode = 'auto' | 'floral' | 'classic';
+/** Auto, the light themes, and the glass themes (deep colour canvas, frosted cards). */
+export type ThemeMode = 'auto' | 'classic' | 'floral' | 'fuchsia' | 'ocean' | 'emerald' | 'violet' | 'sunset';
 
 export interface Prefs {
   reduceMotion: boolean;
