@@ -95,10 +95,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       className={cx(
         'press inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full font-medium whitespace-nowrap disabled:cursor-not-allowed disabled:opacity-50',
         size === 'sm' ? 'h-8 px-3 text-[13px]' : 'h-10 px-4 text-sm',
-        variant === 'primary' && 'bg-ink text-white hover:bg-ink-soft',
-        variant === 'secondary' && 'border border-line bg-white text-ink hover:border-line-strong hover:bg-subtle/60',
+        variant === 'primary' && 'bg-ink text-on-ink hover:bg-ink-soft',
+        variant === 'secondary' && 'border border-line bg-field text-ink hover:border-line-strong hover:bg-subtle/60',
         variant === 'ghost' && 'text-ink-soft hover:bg-subtle hover:text-ink',
-        variant === 'danger' && 'bg-rose-700 text-white hover:bg-rose-500',
+        variant === 'danger' && 'bg-rose-700 text-on-accent hover:bg-rose-500',
         className,
       )}
       {...rest}
@@ -122,7 +122,7 @@ export const IconButton = forwardRef<
       className={cx(
         'press inline-grid shrink-0 place-items-center rounded-full text-ink-soft hover:bg-subtle hover:text-ink',
         size === 'sm' ? 'size-8 [@media(pointer:coarse)]:size-10' : 'size-9 [@media(pointer:coarse)]:size-11',
-        !subtle && 'border border-line bg-white',
+        !subtle && 'border border-line bg-field',
         className,
       )}
       {...rest}
@@ -135,7 +135,7 @@ export const IconButton = forwardRef<
 /* ---------- Form fields ---------- */
 
 export const inputClass =
-  'h-10 w-full rounded-xl border border-line bg-white px-3 text-ink placeholder:text-muted/80 outline-none transition-[border-color,box-shadow] duration-150 focus:border-ink-soft focus:ring-3 focus:ring-ink/8';
+  'h-10 w-full rounded-xl border border-line bg-field px-3 text-ink placeholder:text-muted/80 outline-none transition-[border-color,box-shadow] duration-150 focus:border-ink-soft focus:ring-3 focus:ring-ink/8';
 
 export const selectClass = cx(inputClass, 'cursor-pointer appearance-none bg-[length:14px] bg-[right_10px_center] bg-no-repeat pr-8');
 
@@ -177,7 +177,7 @@ export function Stat({ label, children, foot }: { label: string; children: React
   return (
     <div className="rounded-2xl border border-line bg-card px-5 py-4 shadow-card">
       <p className="text-[13px] text-muted">{label}</p>
-      <div className="mt-1 text-[26px] leading-tight font-semibold tracking-[-0.02em]">{children}</div>
+      <div className="stat-num mt-1 text-[26px] leading-tight font-semibold tracking-[-0.02em]">{children}</div>
       {foot && <div className="mt-1.5 text-xs text-muted">{foot}</div>}
     </div>
   );

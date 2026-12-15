@@ -8,7 +8,7 @@ export function CurrencyBadge({ code, className }: { code: CurrencyCode; classNa
     <span
       title={CURRENCIES[code].name}
       className={cx(
-        'inline-flex h-[18px] items-center rounded-md border border-line-strong/70 bg-white px-1 text-[10px] font-semibold tracking-wide text-ink-soft',
+        'inline-flex h-[18px] items-center rounded-md border border-line-strong/70 bg-field px-1 text-[10px] font-semibold tracking-wide text-ink-soft',
         className,
       )}
     >
@@ -38,7 +38,7 @@ export function MoneyInput({
   return (
     <div
       className={cx(
-        'flex h-10 w-full items-stretch overflow-hidden rounded-xl border border-line bg-white transition-[border-color,box-shadow] duration-150 focus-within:border-ink-soft focus-within:ring-3 focus-within:ring-ink/8',
+        'flex h-10 w-full items-stretch overflow-hidden rounded-xl border border-line bg-field transition-[border-color,box-shadow] duration-150 focus-within:border-ink-soft focus-within:ring-3 focus-within:ring-ink/8',
         className,
       )}
     >
