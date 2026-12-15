@@ -81,7 +81,7 @@ export function ProductsView({ today }: { today: string }) {
           ].map((s) => (
             <div key={s.label} className={cx('rounded-2xl px-4 py-3', s.cls)}>
               <dt className="text-xs opacity-80">{s.label}</dt>
-              <dd className="text-2xl font-semibold">
+              <dd className="stat-num text-2xl font-semibold">
                 <RollingNumber value={s.value} />
               </dd>
             </div>

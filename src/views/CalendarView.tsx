@@ -116,7 +116,7 @@ export function CalendarView({ date, setDate, today, goTo }: ViewProps) {
                       <span
                         className={cx(
                           'tnum grid size-6 place-items-center rounded-full text-[13px] font-medium',
-                          isToday ? 'bg-ink text-white' : 'text-ink',
+                          isToday ? 'bg-ink text-on-ink' : 'text-ink',
                         )}
                       >
                         {n.getDate()}

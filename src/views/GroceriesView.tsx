@@ -63,7 +63,7 @@ function AddButton({ disabled }: { disabled: boolean }) {
       aria-label="Add item"
       title="Add item"
       disabled={disabled}
-      className="press grid size-11 shrink-0 place-items-center rounded-full bg-ink text-white hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-40 md:size-10"
+      className="press grid size-11 shrink-0 place-items-center rounded-full bg-ink text-on-ink hover:bg-ink-soft disabled:cursor-not-allowed disabled:opacity-40 md:size-10"
     >
       <Plus className="size-4" strokeWidth={2.25} aria-hidden />
     </button>
@@ -478,11 +478,11 @@ function MealDayPager({ date, today, send }: { date: string; today: string; send
               aria-label={formatWeekdayLong(addDays(monday, i))}
               tabIndex={active ? 0 : -1}
               onClick={() => setDay(i)}
-              className={cx('press relative z-0 flex h-12 flex-col items-center justify-center rounded-xl text-[12.5px] font-semibold', active ? 'text-ink' : 'text-muted')}
+              className={cx('press relative z-0 flex h-12 flex-col items-center justify-center rounded-xl text-[12.5px] font-semibold', active ? 'text-on-pill' : 'text-muted')}
             >
               {active && <motion.span layoutId={`${gid}-day`} className="absolute inset-0 -z-10 rounded-xl bg-white shadow-card" transition={spring.snappy} />}
               {formatWeekdayShort(addDays(monday, i))}
-              <span className={cx('mt-0.5 size-1 rounded-full', i === todayIdx ? 'bg-ink' : 'bg-transparent')} aria-hidden />
+              <span className={cx('mt-0.5 size-1 rounded-full', i === todayIdx ? (active ? 'bg-on-pill' : 'bg-ink') : 'bg-transparent')} aria-hidden />
             </button>
           );
         })}
@@ -578,7 +578,7 @@ function MealCell({ value, label, onSave }: { value: string; label: string; onSa
         onKeyDown={onKeyDown}
         aria-label={label}
         enterKeyHint="done"
-        className="h-auto min-h-9 w-full min-w-0 flex-1 rounded-lg border border-ink-soft bg-white px-2 py-1.5 ring-3 ring-ink/8 outline-none"
+        className="h-auto min-h-9 w-full min-w-0 flex-1 rounded-lg border border-ink-soft bg-field px-2 py-1.5 ring-3 ring-ink/8 outline-none"
       />
     );
   }
@@ -589,7 +589,7 @@ function MealCell({ value, label, onSave }: { value: string; label: string; onSa
       onClick={start}
       aria-label={`${label}: ${value || 'empty'}. Edit`}
       className={cx(
-        'press block min-h-9 w-full min-w-0 flex-1 rounded-lg px-2 py-1.5 text-left leading-snug break-words hover:bg-white hover:ring-1 hover:ring-line',
+        'press block min-h-9 w-full min-w-0 flex-1 rounded-lg px-2 py-1.5 text-left leading-snug break-words hover:bg-field hover:ring-1 hover:ring-line',
         !value && 'text-muted/70',
       )}
     >
