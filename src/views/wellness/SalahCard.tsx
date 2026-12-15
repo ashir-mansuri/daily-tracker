@@ -100,7 +100,7 @@ export function SalahCard({ date, today, setDate }: { date: ISODate; today: ISOD
             <span className="truncate">{sourceLabel}</span>
           </p>
         </div>
-        <div className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[13px] font-medium shadow-card">
+        <div className="flex items-center gap-1.5 rounded-full bg-field px-3 py-1.5 text-[13px] font-medium shadow-card">
           <Flame className={cx('size-3.5', streak > 0 ? 'text-sand-500' : 'text-muted')} aria-hidden />
           <RollingNumber value={streak} />
           <span className="font-normal text-muted">day streak</span>
@@ -272,21 +272,20 @@ function StatusMark({ status }: { status: PrayerStatus | undefined }) {
   return (
     <motion.span
       aria-hidden
-      className="relative grid size-7 shrink-0 place-items-center rounded-full border-[1.5px]"
+      className={cx(
+        'relative grid size-7 shrink-0 place-items-center rounded-full border-[1.5px] text-on-accent transition-colors duration-[120ms]',
+        status === 'on-time' ? 'border-sage-500 bg-sage-500' : status === 'late' ? 'border-sand-500 bg-sand-500' : 'border-line-strong bg-field',
+      )}
       initial={false}
-      animate={{
-        backgroundColor: status === 'on-time' ? '#6f8a65' : status === 'late' ? '#c49a5a' : 'rgba(255,255,255,1)',
-        borderColor: status === 'on-time' ? '#6f8a65' : status === 'late' ? '#c49a5a' : '#d9d1c5',
-        scale: status ? [0.8, 1] : 1,
-      }}
-      transition={{ backgroundColor: { duration: 0.12 }, borderColor: { duration: 0.12 }, scale: spring.playful }}
+      animate={{ scale: status ? [0.8, 1] : 1 }}
+      transition={{ scale: spring.playful }}
     >
       <AnimatePresence mode="popLayout" initial={false}>
         {status === 'on-time' && (
           <motion.svg key="check" viewBox="0 0 24 24" className="size-4" fill="none" exit={{ opacity: 0, transition: { duration: 0.08 } }}>
             <motion.path
               d="M5 12.5 9.5 17 19 7.5"
-              stroke="#fff"
+              stroke="currentColor"
               strokeWidth={3}
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -304,7 +303,7 @@ function StatusMark({ status }: { status: PrayerStatus | undefined }) {
             exit={{ opacity: 0, transition: { duration: 0.08 } }}
             transition={spring.snappy}
           >
-            <Clock3 className="size-4 text-white" strokeWidth={2.5} />
+            <Clock3 className="size-4" strokeWidth={2.5} />
           </motion.span>
         )}
       </AnimatePresence>

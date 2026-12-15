@@ -186,7 +186,7 @@ function Tile({ label, children, tint = false }: { label: string; children: Reac
   return (
     <div className={cx('h-full rounded-2xl border px-4 py-3 shadow-card', tint ? 'border-rose-500/25 bg-rose-50' : 'border-line bg-card')}>
       <p className={cx('text-xs font-medium', tint ? 'text-rose-700' : 'text-muted')}>{label}</p>
-      <div className="mt-0.5 text-[22px] leading-tight font-semibold tracking-[-0.02em]">{children}</div>
+      <div className="stat-num mt-0.5 text-[22px] leading-tight font-semibold tracking-[-0.02em]">{children}</div>
     </div>
   );
 }

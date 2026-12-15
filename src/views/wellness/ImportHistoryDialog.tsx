@@ -137,7 +137,7 @@ export function ImportHistoryDialog({ dialog, today }: { dialog: DialogControlle
                   </ol>
                   {(averages.cycleLength || averages.periodLength) && (
                     <label className="flex cursor-pointer items-start gap-2.5 border-t border-line px-3 py-2.5">
-                      <input type="checkbox" className="mt-0.5 size-4 accent-[#2b2723]" checked={useAverages} onChange={(e) => setUseAverages(e.target.checked)} />
+                      <input type="checkbox" className="mt-0.5 size-4 accent-ink" checked={useAverages} onChange={(e) => setUseAverages(e.target.checked)} />
                       <span className="text-[13px]">
                         Use these averages:{' '}
                         <strong>

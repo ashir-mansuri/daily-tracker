@@ -19,10 +19,10 @@ import { Button, Card, inputClass, Pill } from '../../components/ui/primitives';
 
 /** Phase colours for pills and badges (text tokens stay inks; colour is never the only signal). */
 const PHASE_STYLE: Record<Phase, { pill: string; active: string }> = {
-  menstrual: { pill: 'bg-rose-50 text-rose-700', active: 'bg-rose-500 text-white' },
-  follicular: { pill: 'bg-sky-50 text-sky-700', active: 'bg-sky-500 text-white' },
-  ovulation: { pill: 'bg-lilac-50 text-lilac-700', active: 'bg-lilac-500 text-white' },
-  luteal: { pill: 'bg-sand-50 text-sand-700', active: 'bg-sand-500 text-white' },
+  menstrual: { pill: 'bg-rose-50 text-rose-700', active: 'bg-rose-500 text-on-accent' },
+  follicular: { pill: 'bg-sky-50 text-sky-700', active: 'bg-sky-500 text-on-accent' },
+  ovulation: { pill: 'bg-lilac-50 text-lilac-700', active: 'bg-lilac-500 text-on-accent' },
+  luteal: { pill: 'bg-sand-50 text-sand-700', active: 'bg-sand-500 text-on-accent' },
 };
 
 export function CycleCard({ date, today, setDate }: { date: ISODate; today: ISODate; setDate: (d: ISODate) => void }) {
@@ -88,7 +88,7 @@ export function CycleCard({ date, today, setDate }: { date: ISODate; today: ISOD
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-[13px] text-muted">Cycle day</p>
-              <p className="text-[30px] leading-none font-semibold tracking-[-0.02em]">
+              <p className="stat-num text-[30px] leading-none font-semibold tracking-[-0.02em]">
                 Day <RollingNumber value={info.cycleDay} />
                 <span className="text-base font-normal text-muted"> of {info.cycleLength}</span>
               </p>
@@ -229,12 +229,12 @@ function DayPills({ date, currentStart, cycleDay, length, period }: { date: ISOD
                   transition={spring.snappy}
                 />
               )}
-              <span className={cx('tnum transition-colors duration-150', selected && 'text-white')}>{d}</span>
+              <span className={cx('tnum transition-colors duration-150', selected && 'text-on-accent')}>{d}</span>
               <span
                 aria-hidden
                 className={cx(
                   'mt-0.5 size-1 rounded-full',
-                  d === cycleDay ? (selected ? 'bg-white' : 'bg-ink') : d === lm.ovulationDay ? (selected ? 'bg-white/80' : 'bg-lilac-500') : 'bg-transparent',
+                  d === cycleDay ? (selected ? 'bg-on-accent' : 'bg-ink') : d === lm.ovulationDay ? (selected ? 'bg-on-accent/80' : 'bg-lilac-500') : 'bg-transparent',
                 )}
               />
             </button>
@@ -302,9 +302,9 @@ function MiniCalendars({ date, today, setDate }: { date: ISODate; today: ISODate
                       aria-pressed={iso === date}
                       className={cx(
                         'press mx-auto grid aspect-square w-full max-w-9 place-items-center rounded-full text-[12.5px] tnum sm:max-w-7 sm:text-[11px]',
-                        mark.period === 'logged' && 'bg-rose-500 font-semibold text-white',
+                        mark.period === 'logged' && 'bg-rose-500 font-semibold text-on-accent',
                         mark.period === 'predicted' && 'border-[1.5px] border-dashed border-rose-500 text-rose-700',
-                        !mark.period && mark.ovulation && 'bg-lilac-500 font-semibold text-white',
+                        !mark.period && mark.ovulation && 'bg-lilac-500 font-semibold text-on-accent',
                         !mark.period && !mark.ovulation && mark.fertile && 'bg-lilac-50 text-lilac-700',
                         !mark.period && !mark.fertile && 'text-ink-soft hover:bg-subtle',
                         iso === today && 'ring-2 ring-ink ring-offset-1',
@@ -403,7 +403,7 @@ function DayLogForm({ date, today, isLoggedStart }: { date: ISODate; today: ISOD
                 onClick={() => actions.setCycleLog(date, { mood: on ? undefined : m.id })}
                 className={cx(
                   'press h-8 rounded-full border px-3 text-[13px] font-medium transition-colors duration-150 [@media(pointer:coarse)]:h-10',
-                  on ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink-soft hover:bg-subtle',
+                  on ? 'border-ink bg-ink text-on-ink' : 'border-line bg-field text-ink-soft hover:bg-subtle',
                 )}
               >
                 {m.label}

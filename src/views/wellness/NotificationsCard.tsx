@@ -236,7 +236,7 @@ function RuleRow({
       className={cx(
         'flex items-center gap-x-3 gap-y-2 rounded-xl border px-3 py-2 transition-colors duration-150',
         nowrap ? 'flex-nowrap' : 'flex-wrap',
-        rule.enabled ? 'border-line bg-white' : 'border-line bg-subtle/40',
+        rule.enabled ? 'border-line bg-field' : 'border-line bg-subtle/40',
       )}
     >
       <button
@@ -438,7 +438,7 @@ function AddCustomForm({ onAdd }: { onAdd: (r: CustomRule) => void }) {
                   setTime(p.time);
                   setError(null);
                 }}
-                className="press h-8 rounded-full border border-line bg-white px-3 text-[12.5px] text-ink-soft hover:bg-subtle [@media(pointer:coarse)]:h-10"
+                className="press h-8 rounded-full border border-line bg-field px-3 text-[12.5px] text-ink-soft hover:bg-subtle [@media(pointer:coarse)]:h-10"
               >
                 {p.title}
               </button>
@@ -476,7 +476,7 @@ function AddCustomForm({ onAdd }: { onAdd: (r: CustomRule) => void }) {
                   onClick={() => setDays(on ? days.filter((x) => x !== i) : [...days, i])}
                   className={cx(
                     'press grid size-9 place-items-center rounded-full border text-[12.5px] font-semibold transition-colors duration-150',
-                    on ? 'border-ink bg-ink text-white' : 'border-line bg-white text-ink-soft hover:bg-subtle',
+                    on ? 'border-ink bg-ink text-on-ink' : 'border-line bg-field text-ink-soft hover:bg-subtle',
                   )}
                 >
                   {d[0]}

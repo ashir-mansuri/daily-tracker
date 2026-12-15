@@ -68,7 +68,7 @@ export function NutritionCard({ date, today }: { date: ISODate; today: ISODate }
                   key={`${s.source}-${s.name}`}
                   type="button"
                   onClick={() => formRef.current?.fill(s)}
-                  className="press shrink-0 rounded-full border border-line bg-white px-3 py-1.5 text-left text-[12.5px] hover:bg-subtle [@media(pointer:coarse)]:py-2"
+                  className="press shrink-0 rounded-full border border-line bg-field px-3 py-1.5 text-left text-[12.5px] hover:bg-subtle [@media(pointer:coarse)]:py-2"
                 >
                   <span className="font-medium">{s.name}</span>
                   <span className="ml-1.5 text-muted">
@@ -156,7 +156,7 @@ export function Target({
           {left === null ? 'Set a target in Body' : left >= 0 ? `${left.toLocaleString('en-IN')} ${unit} left` : `${(-left).toLocaleString('en-IN')} ${unit} over`}
         </p>
       </div>
-      <p className={cx('tnum font-semibold tracking-[-0.02em]', compact ? 'text-[17px]' : 'text-[22px]')}>
+      <p className={cx('tnum font-semibold tracking-[-0.02em]', compact ? 'text-[17px]' : 'stat-num text-[22px]')}>
         <RollingNumber value={eaten} />
         <span className="text-[13px] font-normal text-muted">
           {target !== null ? ` / ${target.toLocaleString('en-IN')}` : ''} {unit}

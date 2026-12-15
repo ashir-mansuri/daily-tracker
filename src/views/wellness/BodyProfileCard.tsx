@@ -19,11 +19,12 @@ import {
 import { cx } from '../../lib/format';
 import { spring } from '../../motion/tokens';
 import { useStore } from '../../state/store';
-import type { ActivityLevel, BloodGroup, BodyMeasurements, BodyProfile, FitnessGoal, HeightUnit, Sex, ThemeMode, WeightUnit } from '../../types';
+import type { ActivityLevel, BloodGroup, BodyMeasurements, BodyProfile, FitnessGoal, HeightUnit, Sex, WeightUnit } from '../../types';
 import { RollingNumber } from '../../components/motion/RollingNumber';
 import { Segmented } from '../../components/motion/Segmented';
 import { NumberField } from '../../components/ui/fields';
 import { Button, Card, IconButton, Pill, selectClass, selectStyle } from '../../components/ui/primitives';
+import { ThemePicker } from '../../components/ThemePicker';
 
 const ONE_DECIMAL = { maximumFractionDigits: 1, minimumFractionDigits: 1 } as const;
 const LITRES = { maximumFractionDigits: 2, minimumFractionDigits: 1 } as const;
@@ -277,7 +278,7 @@ export function BodyProfileCard() {
               field="waterMl"
               extra={
                 targets.waterMl && Math.round(targets.waterMl / 250) !== waterGoal && Math.round(targets.waterMl / 250) <= 20 ? (
-                  <Button size="sm" className="mt-2 h-8 w-full text-xs" onClick={() => actions.setWaterGoal(Math.round((targets.waterMl ?? 0) / 250))}>
+                  <Button size="sm" className="mt-2 h-8 w-full text-xs max-[359px]:h-auto max-[359px]:min-h-8 max-[359px]:py-1 max-[359px]:leading-tight max-[359px]:whitespace-normal" onClick={() => actions.setWaterGoal(Math.round((targets.waterMl ?? 0) / 250))}>
                     Use as Today’s goal
                   </Button>
                 ) : null
@@ -288,7 +289,7 @@ export function BodyProfileCard() {
                 <>
                   <RollingNumber value={bmiValue} format={ONE_DECIMAL} />
                   <div className="mt-1">
-                    <Pill tone={category.tone} dot>
+                    <Pill tone={category.tone} dot className="max-[359px]:max-w-full max-[359px]:whitespace-normal">
                       {category.label}
                     </Pill>
                   </div>
@@ -317,19 +318,9 @@ export function BodyProfileCard() {
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line pt-4">
           <div>
             <p className="text-sm font-medium">Theme</p>
-            <p className="text-xs text-muted">Auto turns floral when Sex is Female.</p>
+            <p className="text-xs text-muted">Auto turns Floral when Sex is Female.</p>
           </div>
-          <Segmented<ThemeMode>
-            ariaLabel="Theme"
-            size="xs"
-            value={theme}
-            onChange={actions.setTheme}
-            options={[
-              { value: 'auto', label: 'Auto' },
-              { value: 'floral', label: 'Floral', indicatorClassName: 'bg-[#fcb0ac]', activeTextClassName: 'text-[#5c3a37]' },
-              { value: 'classic', label: 'Classic' },
-            ]}
-          />
+          <ThemePicker value={theme} onChange={actions.setTheme} />
         </div>
       </div>
     </Card>
@@ -432,14 +423,14 @@ function TargetMetric({
 
 function Metric({ icon: Icon, label, children, action }: { icon: typeof Scale; label: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="rounded-xl border border-line bg-white px-3 py-2.5">
+    <div className="rounded-xl border border-line bg-field px-3 py-2.5">
       <div className="flex items-center justify-between gap-1">
         <p className="flex items-center gap-1.5 text-xs font-medium text-muted">
           <Icon className="size-3.5" aria-hidden /> {label}
         </p>
         {action}
       </div>
-      <div className={cx('mt-1 text-[20px] leading-tight font-semibold tracking-[-0.02em]')}>{children}</div>
+      <div className={cx('stat-num mt-1 text-[20px] leading-tight font-semibold tracking-[-0.02em]')}>{children}</div>
     </div>
   );
 }
