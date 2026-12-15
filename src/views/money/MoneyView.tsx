@@ -175,7 +175,7 @@ export function MoneyView({ date, setDate, today }: ViewProps) {
           <div className="mb-5 flex flex-wrap items-end gap-x-6 gap-y-2">
             <div>
               <p className="text-xs text-muted">Week total</p>
-              <p className="text-[26px] leading-tight font-semibold tracking-[-0.02em]">
+              <p className="stat-num text-[26px] leading-tight font-semibold tracking-[-0.02em]">
                 <RollingNumber value={weekTotal} format={money.rollingFormat} locale={money.locale} />
               </p>
             </div>

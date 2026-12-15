@@ -107,7 +107,7 @@ export function SpendingChart({
                         key={weekKey}
                         className={cx(
                           'absolute inset-0 rounded-t-[4px] transition-colors duration-150',
-                          isSel ? 'bg-ink' : 'bg-[#cdc3b5] group-hover:bg-[#b9ad9c]',
+                          isSel ? 'bg-ink' : 'bg-bar group-hover:bg-bar-hover',
                         )}
                         initial={{ y: '100%' }}
                         animate={{ y: `${100 - (v / max) * 100}%` }}
@@ -138,7 +138,7 @@ export function SpendingChart({
               <motion.div
                 key="tip"
                 role="tooltip"
-                className="pointer-events-none absolute z-10 w-48 rounded-xl border border-line bg-card px-3 py-2 shadow-pop"
+                className="pointer-events-none absolute z-10 w-48 rounded-xl border border-line bg-pop px-3 py-2 shadow-pop"
                 style={{
                   left: `${((hover + 0.5) / 7) * 100}%`,
                   bottom: `calc(100% - ${PLOT_H}px + ${Math.min(1, totals[hover] / max) * PLOT_H}px + 10px)`,
