@@ -36,7 +36,7 @@ export function ReminderBanners({ goTo }: { goTo: (t: TabId) => void }) {
               initial={{ opacity: 0, y: -18, scale: 0.98 }}
               animate={{ opacity: 1, y: 0, scale: 1, transition: spring.standard }}
               exit={{ opacity: 0, y: -10, transition: { duration: 0.15, ease: ease.accelerate } }}
-              className="pointer-events-auto flex w-full max-w-[440px] items-start gap-3 rounded-2xl border border-line bg-white p-3 pr-2 shadow-pop"
+              className="pointer-events-auto flex w-full max-w-[440px] items-start gap-3 rounded-2xl border border-line bg-pop p-3 pr-2 shadow-pop"
               data-reminder={b.ruleId}
             >
               <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-rose-50 text-rose-700" aria-hidden>

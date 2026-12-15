@@ -44,7 +44,7 @@ function Fallback({ label, error, onRetry, allowReset }: { label: string; error:
         {allowReset && (
           <button
             type="button"
-            className="press h-9 rounded-full bg-rose-700 px-4 text-white"
+            className="press h-9 rounded-full bg-rose-700 px-4 text-on-accent"
             onClick={() => {
               if (!armed) return setArmed(true);
               try {

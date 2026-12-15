@@ -8,6 +8,7 @@ import { cx } from '../lib/format';
 import { spring } from '../motion/tokens';
 import { useReduceMotion } from '../motion/reduced-motion';
 import type { DayTypeId, ISODate, SplitTemplate, TabId } from '../types';
+import { MenuButton } from './NavDrawer';
 import { Popover } from './motion/Popover';
 
 /* ---------- Tabs ---------- */
@@ -91,7 +92,7 @@ function Tabs({ tab, onChange }: { tab: TabId; onChange: (t: TabId) => void }) {
               onClick={() => onChange(t.id)}
               className={cx(
                 'press group relative z-0 flex h-10 items-center gap-1.5 rounded-full px-3.5 text-[13.5px] font-medium whitespace-nowrap lg:h-9',
-                active ? 'text-ink' : 'text-strip-ink hover:text-ink',
+                active ? 'text-on-pill' : 'text-strip-ink hover:text-ink',
               )}
             >
               {active ? (
@@ -101,7 +102,7 @@ function Tabs({ tab, onChange }: { tab: TabId; onChange: (t: TabId) => void }) {
                   transition={spring.snappy}
                 />
               ) : (
-                <span className="absolute inset-0 -z-20 rounded-full bg-white/0 transition-colors duration-150 group-hover:bg-white/55" />
+                <span className="absolute inset-0 -z-20 rounded-full bg-white/0 transition-colors duration-150 group-hover:bg-hover" />
               )}
               <span className="sm:hidden">{t.short}</span>
               <span className="max-sm:hidden min-[1440px]:hidden">{t.mid ?? t.label}</span>
@@ -313,11 +314,20 @@ export function TopNav({
   onTraining: (id: string | null | undefined) => void;
   onOpenSettings: (e: MouseEvent<HTMLButtonElement>) => void;
 }) {
+  const current = TABS.find((t) => t.id === tab) ?? TABS[0];
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-canvas/85 pt-[env(safe-area-inset-top)] backdrop-blur-md transition-colors duration-500 supports-[backdrop-filter]:bg-canvas/75">
+    <header
+      data-drawer-swipe
+      className="sticky top-0 z-40 border-b border-line bg-canvas/85 pt-[env(safe-area-inset-top)] backdrop-blur-md transition-colors duration-500 max-sm:touch-pan-y supports-[backdrop-filter]:bg-canvas/75"
+    >
       <div className="mx-auto flex max-w-[1240px] flex-wrap items-center gap-x-4 gap-y-2 py-2.5 pr-[max(1rem,env(safe-area-inset-right))] pl-[max(1rem,env(safe-area-inset-left))] sm:pr-[max(1.5rem,env(safe-area-inset-right))] sm:pl-[max(1.5rem,env(safe-area-inset-left))]">
-        <a href="#today" onClick={(e) => (e.preventDefault(), onTab('today'))} className="flex h-10 items-center gap-2.5 rounded-xl">
-          <span className="grid size-8 place-items-center rounded-xl bg-ink text-white" aria-hidden>
+        {/* Phones: menu in the top-left corner and the current section's name; the sections live in the drawer. */}
+        <div className="flex min-w-0 flex-1 items-center gap-1 sm:hidden">
+          <MenuButton label={current.label} />
+          <span className="truncate text-[17px] font-semibold tracking-[-0.01em]">{current.mid ?? current.label}</span>
+        </div>
+        <a href="#today" onClick={(e) => (e.preventDefault(), onTab('today'))} className="flex h-10 items-center gap-2.5 rounded-xl max-sm:hidden">
+          <span className="grid size-8 place-items-center rounded-xl bg-ink text-on-ink" aria-hidden>
             <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
               <circle cx="12" cy="12" r="8" opacity=".35" />
               <path d="M12 4a8 8 0 0 1 8 8" />
@@ -326,7 +336,7 @@ export function TopNav({
           </span>
           <span className="text-[15px] font-semibold tracking-[-0.01em] max-[360px]:hidden">Daily</span>
         </a>
-        <div className="order-last w-full lg:order-none lg:w-auto lg:flex-1">
+        <div className="order-last w-full max-sm:hidden lg:order-none lg:w-auto lg:flex-1">
           <Tabs tab={tab} onChange={onTab} />
         </div>
         <div className="ml-auto flex items-center gap-2">
@@ -346,7 +356,7 @@ export function TopNav({
             aria-haspopup="dialog"
             title="Settings"
             onClick={onOpenSettings}
-            className="press grid size-10 place-items-center rounded-full border border-line bg-white text-ink-soft hover:bg-subtle hover:text-ink lg:size-9"
+            className="press grid size-10 place-items-center rounded-full border border-line bg-field text-ink-soft hover:bg-subtle hover:text-ink lg:size-9"
           >
             <Settings2 className="size-4" aria-hidden />
           </button>

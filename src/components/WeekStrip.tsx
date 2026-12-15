@@ -91,7 +91,7 @@ export function WeekStrip({
                   className={cx(
                     'press relative z-0 flex flex-col items-center rounded-2xl',
                     compact ? 'py-1.5' : 'py-2',
-                    selected ? 'text-white' : 'text-ink hover:bg-subtle',
+                    selected ? 'text-on-ink' : 'text-ink hover:bg-subtle',
                   )}
                 >
                   {selected && (
@@ -101,14 +101,14 @@ export function WeekStrip({
                       transition={spring.snappy}
                     />
                   )}
-                  <span className={cx('text-[11px] font-medium uppercase', selected ? 'text-white/70' : 'text-muted')}>
+                  <span className={cx('text-[11px] font-medium uppercase', selected ? 'text-on-ink/70' : 'text-muted')}>
                     {formatWeekdayShort(d)}
                   </span>
                   <span className={cx('tnum font-semibold', compact ? 'text-[15px]' : 'text-lg leading-7')}>
                     {fromISO(d).getDate()}
                   </span>
                   <span className="flex h-2 items-center">
-                    {meta ? meta(d) : isToday && <span className={cx('size-1 rounded-full', selected ? 'bg-white' : 'bg-ink')} />}
+                    {meta ? meta(d) : isToday && <span className={cx('size-1 rounded-full', selected ? 'bg-on-ink' : 'bg-ink')} />}
                   </span>
                 </button>
               );
@@ -130,7 +130,7 @@ export function DayMeter({ value, selected, isToday }: { value: number; selected
           key={i}
           className={cx(
             'size-1 rounded-full transition-colors duration-150',
-            i < filled ? (selected ? 'bg-white' : 'bg-ink') : selected ? 'bg-white/30' : isToday ? 'bg-ink/25' : 'bg-line-strong',
+            i < filled ? (selected ? 'bg-on-ink' : 'bg-ink') : selected ? 'bg-on-ink/30' : isToday ? 'bg-ink/25' : 'bg-line-strong',
           )}
         />
       ))}

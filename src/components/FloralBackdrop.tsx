@@ -1,23 +1,35 @@
 import { useLayoutEffect, useMemo, type CSSProperties, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ease, staggerDelay } from '../motion/tokens';
-import type { AppData } from '../types';
+import { THEMES } from '../data/themes';
+import type { AppData, ThemeMode } from '../types';
 
-/** Floral theme on: chosen outright, or 'auto' with a Female profile. */
-export const isFloral = (data: AppData) =>
-  data.prefs.theme === 'floral' || (data.prefs.theme === 'auto' && data.bodyProfile.sex === 'female');
+export type ResolvedTheme = Exclude<ThemeMode, 'auto'>;
+
+/** Floral on 'auto' with a Female profile; Floral, Fuchsia and Classic when chosen outright. */
+export function resolveTheme(data: AppData): ResolvedTheme {
+  const t = data.prefs.theme;
+  if (t === 'auto') return data.bodyProfile.sex === 'female' ? 'floral' : 'classic';
+  return t;
+}
+
+/** Glass themes: deep colour canvas with frosted cards (styles keyed off <html data-glass>). */
+export const isGlass = (t: ResolvedTheme) => THEMES.some((d) => d.id === t && d.glass);
 
 /**
  * Applies the theme to <html> before paint (no flash on load) and keeps the
  * browser/status-bar colour in step. Canvas colour transitions are enabled
  * one frame later, so the first paint never animates.
  */
-export function useThemeSync(floral: boolean) {
+export function useThemeSync(theme: ResolvedTheme) {
   useLayoutEffect(() => {
     const root = document.documentElement;
-    root.dataset.theme = floral ? 'floral' : 'classic';
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', floral ? '#FCB0AC' : '#FAF8F5');
-  }, [floral]);
+    root.dataset.theme = theme;
+    if (isGlass(theme)) root.dataset.glass = '';
+    else delete root.dataset.glass;
+    const bar = THEMES.find((d) => d.id === theme)?.bar ?? '#FAF8F5';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', bar);
+  }, [theme]);
   useLayoutEffect(() => {
     const id = requestAnimationFrame(() => document.documentElement.classList.add('theme-ready'));
     return () => cancelAnimationFrame(id);
@@ -205,5 +217,33 @@ function FlowerView({ f, i }: { f: Flower; i: number }): ReactNode {
         <Motif p={PALETTES[f.palette]} />
       </svg>
     </motion.div>
+  );
+}
+
+/* ---------- Glass glow ---------- */
+
+/**
+ * The glass canvas (colours from the theme's CSS variables): soft light pooling at the
+ * top, a darker floor, and two blurred orbs that drift very slowly (transform only, still
+ * under reduced motion). Fixed behind everything, never tappable.
+ */
+export function GlowBackdrop({ on }: { on: boolean }) {
+  return (
+    <AnimatePresence>
+      {on && (
+        <motion.div
+          key="glow"
+          aria-hidden
+          className="glow-canvas pointer-events-none fixed inset-0 -z-10 overflow-hidden"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.45, ease: ease.standard }}
+        >
+          <span className="glow-orb glow-orb-a" />
+          <span className="glow-orb glow-orb-b" />
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
