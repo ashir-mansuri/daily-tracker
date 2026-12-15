@@ -69,7 +69,7 @@ export function TrackersCard({ date }: { date: ISODate }) {
                   onClick={() => actions.toggleSupplement(date, s.id)}
                   className={cx(
                     'press flex items-start gap-2.5 rounded-xl border px-3 py-2.5 text-left',
-                    taken ? 'border-ink/15 bg-subtle' : 'border-line bg-white hover:border-line-strong',
+                    taken ? 'border-ink/15 bg-subtle' : 'border-line bg-field hover:border-line-strong',
                   )}
                 >
                   <span className="pt-0.5">
@@ -92,7 +92,7 @@ export function TrackersCard({ date }: { date: ISODate }) {
             Water
           </Label>
           <div className="flex items-end justify-between gap-3">
-            <p className="text-[26px] leading-none font-semibold tracking-[-0.02em]">
+            <p className="stat-num text-[26px] leading-none font-semibold tracking-[-0.02em]">
               <RollingNumber value={day.water} />
               <span className="ml-1.5 text-sm font-normal tracking-normal text-muted">glasses</span>
             </p>
@@ -122,7 +122,7 @@ export function TrackersCard({ date }: { date: ISODate }) {
                   className={cx(
                     'press relative h-10 flex-1 overflow-hidden rounded-lg border',
                     i >= waterGoal ? 'border-sky-500/40' : 'border-line',
-                    'bg-white',
+                    'bg-field',
                   )}
                 >
                   <motion.span
@@ -144,7 +144,7 @@ export function TrackersCard({ date }: { date: ISODate }) {
             Reading
           </Label>
           <div className="flex items-end justify-between gap-3">
-            <p className="text-[26px] leading-none font-semibold tracking-[-0.02em]">
+            <p className="stat-num text-[26px] leading-none font-semibold tracking-[-0.02em]">
               <RollingNumber value={day.readingMin} />
               <span className="ml-1.5 text-sm font-normal tracking-normal text-muted">min</span>
             </p>

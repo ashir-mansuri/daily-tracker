@@ -77,7 +77,7 @@ export function ScheduleCard({ date, today }: { date: ISODate; today: ISODate })
                         {b.title}
                       </span>
                       <span className="flex shrink-0 flex-wrap gap-1.5">
-                        {isNow && <Pill className="bg-ink text-white">Now</Pill>}
+                        {isNow && <Pill className="bg-ink text-on-ink">Now</Pill>}
                         <Pill>{formatDuration(b.durationMin)}</Pill>
                         <Pill tone={cat.tone} dot>
                           {cat.label}

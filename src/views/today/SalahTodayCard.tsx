@@ -43,7 +43,7 @@ export function SalahTodayCard({ date, today, goTo }: { date: ISODate; today: IS
                   'press relative flex w-full flex-col items-center gap-0.5 rounded-xl border px-1 py-2 transition-colors duration-150',
                   s === 'on-time' && 'border-sage-500/40 bg-sage-50 text-sage-700',
                   s === 'late' && 'border-sand-500/40 bg-sand-50 text-sand-700',
-                  !s && 'border-line bg-white text-ink hover:bg-subtle/60',
+                  !s && 'border-line bg-field text-ink hover:bg-subtle/60',
                   next?.id === p.id && !s && 'ring-2 ring-sky-500/40',
                 )}
               >
