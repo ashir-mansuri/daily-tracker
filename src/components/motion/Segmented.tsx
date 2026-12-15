@@ -82,7 +82,7 @@ export function Segmented<T extends string | number>({
               size === 'sm' && 'h-8 px-3 text-[13px] max-sm:h-10 [@media(pointer:coarse)]:h-10',
               size === 'md' && 'h-9 px-4 text-[13.5px]',
               fill && 'flex-1',
-              active ? (o.activeTextClassName ?? 'text-ink') : 'text-muted hover:text-ink-soft',
+              active ? (o.activeTextClassName ?? 'text-on-pill') : 'text-muted hover:text-ink-soft',
             )}
           >
             {active && (

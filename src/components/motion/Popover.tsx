@@ -90,7 +90,7 @@ export function Popover({
             aria-label={label}
             onKeyDown={onKeyDown}
             className={cx(
-              'absolute top-full z-50 mt-2 rounded-2xl border border-line bg-card p-1.5 shadow-pop',
+              'absolute top-full z-50 mt-2 rounded-2xl border border-line bg-pop p-1.5 shadow-pop',
               align === 'end' ? 'right-0 origin-top-right' : 'left-0 origin-top-left',
             )}
             style={{ width, maxWidth: 'calc(100vw - 24px)' }}

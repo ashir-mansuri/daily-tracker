@@ -83,12 +83,12 @@ function ToastView({ toast, dismiss }: { toast: Toast; dismiss: (id: number) => 
       onPointerLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="pointer-events-auto flex w-full max-w-[420px] items-start gap-3 rounded-2xl border border-line bg-ink px-4 py-3 text-white shadow-pop"
+      className="pointer-events-auto flex w-full max-w-[420px] items-start gap-3 rounded-2xl border border-line bg-ink px-4 py-3 text-on-ink shadow-pop"
     >
       <Icon className={cx('mt-0.5 size-4 shrink-0', toast.tone === 'error' ? 'text-rose-50' : 'text-sage-50')} aria-hidden />
       <div className="min-w-0 flex-1">
         <p className="text-[14px] leading-snug font-medium">{toast.message}</p>
-        {toast.detail && <p className="mt-0.5 text-xs leading-snug text-white/70">{toast.detail}</p>}
+        {toast.detail && <p className="mt-0.5 text-xs leading-snug text-on-ink/70">{toast.detail}</p>}
       </div>
       {toast.action && (
         <button
@@ -97,7 +97,7 @@ function ToastView({ toast, dismiss }: { toast: Toast; dismiss: (id: number) => 
             toast.action?.onClick(e);
             onDismiss();
           }}
-          className="press -my-1 h-8 shrink-0 rounded-full bg-white/15 px-3 text-[13px] font-semibold hover:bg-white/25"
+          className="press -my-1 h-8 shrink-0 rounded-full bg-on-ink/15 px-3 text-[13px] font-semibold hover:bg-on-ink/25"
         >
           {toast.action.label}
         </button>
@@ -106,7 +106,7 @@ function ToastView({ toast, dismiss }: { toast: Toast; dismiss: (id: number) => 
         type="button"
         aria-label="Dismiss"
         onClick={onDismiss}
-        className="press -my-1 -mr-2 grid size-8 shrink-0 place-items-center rounded-full text-white/70 hover:bg-white/10 hover:text-white"
+        className="press -my-1 -mr-2 grid size-8 shrink-0 place-items-center rounded-full text-on-ink/70 hover:bg-on-ink/10 hover:text-on-ink"
       >
         <X className="size-3.5" aria-hidden />
       </button>

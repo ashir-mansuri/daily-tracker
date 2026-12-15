@@ -164,7 +164,7 @@ function Panel({
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
         tabIndex={-1}
-        className="origin-panel relative max-h-[calc(100dvh-2rem)] w-full overflow-y-auto rounded-3xl border border-line bg-card p-6 shadow-pop outline-none"
+        className="origin-panel relative max-h-[calc(100dvh-2rem)] w-full overflow-y-auto rounded-3xl border border-line bg-pop p-6 shadow-pop outline-none"
         style={{ maxWidth: width }}
         initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1, transition: { scale: spring.standard, opacity: { duration: 0.15 } } }}
