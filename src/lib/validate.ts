@@ -10,6 +10,7 @@
  */
 import { DAY_TYPES, GROCERY_CATEGORIES, MOODS, PRODUCT_CATEGORIES } from '../config';
 import { createEmptyData, DEFAULT_PREFS, emptyRoutine } from '../data/sample';
+import { THEME_IDS } from '../data/themes';
 import {
   ACTIVITY_IDS,
   BLOOD_GROUPS,
@@ -316,7 +317,7 @@ const prefs = (x: unknown): Prefs => {
     ratesUpdatedAt: isoDate(p.ratesUpdatedAt) ?? DEFAULT_PREFS.ratesUpdatedAt,
     weightUnit: oneOf(['kg', 'lbs'] as const)(p.weightUnit) ?? DEFAULT_PREFS.weightUnit,
     heightUnit: oneOf(['cm', 'ftin'] as const)(p.heightUnit) ?? DEFAULT_PREFS.heightUnit,
-    theme: oneOf(['auto', 'floral', 'classic'] as const)(p.theme) ?? DEFAULT_PREFS.theme,
+    theme: oneOf(THEME_IDS)(p.theme) ?? DEFAULT_PREFS.theme,
     reminderChime: bool(p.reminderChime) ?? DEFAULT_PREFS.reminderChime,
   };
 };
