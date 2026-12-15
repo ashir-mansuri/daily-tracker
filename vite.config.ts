@@ -21,7 +21,8 @@ const CSP = [
   // Motion's popLayout injects a <style> element at runtime. Inline styles are a far
   // smaller risk than inline scripts, which stay blocked.
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://accounts.google.com/gsi/style",
-  "font-src https://fonts.gstatic.com",
+  // 'self' and data: for the bundled dot-matrix numerals (fonts can't run script).
+  "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob:",
   "object-src 'none'",
   "base-uri 'none'",

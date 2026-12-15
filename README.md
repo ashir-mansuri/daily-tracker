@@ -22,6 +22,7 @@ src/
   data/sample.ts            Sample data, empty state, recipes
   data/gymLibrary.ts        Exercise library, split templates, weekly plan, sample sessions
   data/wellness.ts          Prayers, methods, built-in cities, activity levels, cycle options, defaults, sample
+  data/themes.ts            Theme list: Auto, Classic, Floral and the glass themes, with swatches
   state/store.tsx           StoreProvider + the typed `actions` object (every mutation lives here)
   state/useMoney.ts         Display-currency helpers (convert, format, odometer format)
   state/sync.tsx            Google Drive sync state: connect, back up, restore, auto backup
@@ -40,10 +41,13 @@ src/
   lib/storage.ts            StorageAdapter (localStorage, in-memory fallback)
   lib/sync/googleDrive.ts   RemoteBackupAdapter for Google Drive (GIS token flow + Drive REST v3)
   lib/platform.ts           File save (incl. Claude artifact downloads), clipboard, standalone detection
-  motion/                   Tokens (durations, curves, springs) and the reduced-motion switch
+  motion/                   Tokens (durations, curves, springs), the reduced-motion switch, and gesture
+                            physics (rubber band, fling projection, axis lock) for the phone menu
   components/               TopNav, WeekStrip, settings, motion primitives (Dialog, Popover, Segmented,
                             Check, Progress, RollingNumber, Toast, Toggle), UI primitives, money inputs
-  components/FloralBackdrop.tsx   Floral theme switch and the botanical background layer
+  components/FloralBackdrop.tsx   Theme switch, the floral background and the glass glow
+  components/NavDrawer.tsx  Phone menu: top-left button and side drawer with every section
+  components/ThemePicker.tsx   Theme swatches (Settings and the Body profile)
   views/                    today/, CalendarView, GroceriesView, SkinHairView, gym/, wellness/ (Salah + Body), ProductsView, money/
 public/                     manifest.json, app icons (192, 512, maskable, apple-touch-icon), sw.js (notifications only)
 ```
@@ -67,7 +71,8 @@ To use your own server as the main store, implement `StorageAdapter` (`load`, `s
 - **Prayer times** are calculated on the device with [adhan](https://github.com/batoulapps/adhan-js) (MIT), so they work offline. Pick one of the built-in cities, use your location, or type coordinates, then a calculation method and Standard or Hanafi Asr. Without a location, or on polar days, the manual times are used. Times are shown in the device's time zone. Salah logs are stored per date (`salahByDate`), so history is kept.
 - **Import period history** (Cycle card → Cycle settings, or the setup screen) adds past periods in one go without touching anything else. Choose a CSV with one start date per line (`period_start,period_days`, dates as `2026-12-10`, `10 Dec 2026` or `Dec 10, 2026`), or paste the history list copied from another tracker's report (`Nov 13 - Dec 9  6 Days  27 Days`; years are worked out back from today). You see a preview first, duplicates are skipped, and you can adopt the averages of the imported cycles. PDFs can't be read directly: copy their text or use a CSV.
 - **Cycle tracking** appears when the profile is Female. Ovulation is estimated 14 days before the next period, and the fertile window runs from 5 days before to 1 day after. If no new period is logged after a full cycle, the app marks its dates as predicted. On period days, Today and Skin & Hair show a gentle hint. These are calendar estimates, not medical advice or contraception.
-- **Floral theme:** with **Theme: Auto** (Settings → General, or the Body profile card), a Female profile switches the canvas to `#FCB0AC` with scattered flowers. **Floral** or **Classic** overrides it. Cards stay solid white with the usual text colours, and text sitting directly on the pink uses a deep rose (5.6:1 contrast). The flowers can't be tapped and stay still under reduced motion.
+- **Themes** (Settings → General, or the Body profile card): **Auto**, **Classic**, **Floral** and five glass themes, **Fuchsia**, **Ocean**, **Emerald**, **Violet** and **Sunset**. With Auto, a Female profile switches to Floral: the canvas turns `#FCB0AC` with scattered flowers, cards stay solid white, and text sitting directly on the pink uses a deep rose (5.6:1 contrast).
+- **Glass themes** put see-through frosted cards with thin white edges on a deep colour with a soft glow, use white text, and turn whatever is selected into a white pill. Headline numbers use a dot-matrix face ([Doto](https://fonts.google.com/specimen/Doto), OFL, bundled, 4 KB, fetched only when a glass theme is on). Pop-ups stay nearly opaque so they read over busy content. Each colour was checked at the brightest point of its cards: body text 6:1 to 9:1, secondary text at least 4.8:1. The flowers and the glow can't be tapped and stay still under reduced motion.
 
 ## Reminders & notifications
 
@@ -91,12 +96,13 @@ Without Drive, **Export JSON**, **Copy JSON**, **Import file** and **Paste JSON*
 
 - `manifest.json`, `apple-touch-icon.png` and the Apple web-app meta tags let you **Add to Home Screen** from Safari. The app then opens standalone with a warm status bar.
 - The layout respects `env(safe-area-inset-*)`: header, side insets, the bottom quick-add bar, the rest timer and dialogs.
-- On phones the tab strip starts at the left edge, scrolls with edge fades and brings the active tab into view. Money shows KPIs in a 2 × 2 grid with Weekly Spending first, and tapping a bar slides in that day's breakdown. Groceries shows a day-pill meal pager and a quick-add bar fixed at the bottom.
+- On phones the sections live in a **menu in the top-left corner**, next to the current section's name: tap it, or swipe in from the left edge or across the header. Tablets and desktop keep the tab row. Money shows KPIs in a 2 × 2 grid with Weekly Spending first, and tapping a bar slides in that day's breakdown. Groceries shows a day-pill meal pager and a quick-add bar fixed at the bottom.
 - The service worker only handles notifications and caches nothing, so the app needs a connection to load. Data is stored locally either way. Home Screen apps on iOS keep their own storage, separate from Safari, so back up or export before switching.
 
 ## Motion
 
-- **Navigation:** one shared `layoutId` pill glides between tabs (also in segmented controls, the week strip and the meal day pills). It retargets mid-flight when you click quickly. On phones the tab row starts at the left edge (after the safe-area inset) and scrolls sideways; picking a tab scrolls only as far as needed to show it with a peek of the next one, and the pill stays on its tab while the row scrolls.
+- **Navigation:** one shared `layoutId` pill glides between tabs (also in segmented controls, the week strip and the meal day pills). It retargets mid-flight when you click quickly. On tablets the tab row scrolls sideways only as far as needed to show the chosen tab.
+- **Phone menu:** the drawer follows your finger, rubber-bands past fully open, and a flick carries it open or closed; the page recedes and dims behind it. One value drives the button, the drag and the release, so each can interrupt the other. Vertical scrolling and sideways swipers inside the page stay native. Esc, the close button or the dimmed page close it, and focus returns to the menu button.
 - **View transitions:** direction-aware slide plus fade with `popLayout`, so the new view starts at once. Exits are about 30% shorter than entrances.
 - **Feedback:** checkmarks draw themselves, progress bars move by translate on springs, money and counts roll like odometers, toasts spring from the nearest edge, and the rest timer rises from the thumb zone.
 - **Dialogs and menus:** dialogs grow from the click point, menus from their trigger's corner. Escape closes the top one, and focus returns to the trigger.
