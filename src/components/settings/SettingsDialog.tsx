@@ -24,13 +24,14 @@ import { useReduceMotion, useSystemReducedMotion } from '../../motion/reduced-mo
 import { useSlideDirection } from '../WeekStrip';
 import { useStore } from '../../state/store';
 import { useSync } from '../../state/sync';
-import type { AppData, CurrencyCode, HeightUnit, ThemeMode } from '../../types';
+import type { AppData, CurrencyCode, HeightUnit } from '../../types';
 import { Dialog, useDialog, type DialogController } from '../motion/Dialog';
 import { Segmented } from '../motion/Segmented';
 import { Toggle } from '../motion/Toggle';
 import { useToast } from '../motion/Toast';
 import { MoneyInput } from '../ui/money';
 import { Button, inputClass } from '../ui/primitives';
+import { ThemePicker } from '../ThemePicker';
 
 type Section = 'general' | 'currency' | 'backup';
 
@@ -160,18 +161,8 @@ function GeneralSection({
           ]}
         />
       </Row>
-      <Row title="Theme" hint="Auto switches to the floral theme when your body profile is Female.">
-        <Segmented<ThemeMode>
-          ariaLabel="Theme"
-          size="xs"
-          value={data.prefs.theme}
-          onChange={actions.setTheme}
-          options={[
-            { value: 'auto', label: 'Auto' },
-            { value: 'floral', label: 'Floral', indicatorClassName: 'bg-[#fcb0ac]', activeTextClassName: 'text-[#5c3a37]' },
-            { value: 'classic', label: 'Classic' },
-          ]}
-        />
+      <Row title="Theme" hint="Auto switches to Floral when your body profile is Female. Fuchsia, Ocean, Emerald, Violet and Sunset are glass themes.">
+        <ThemePicker value={data.prefs.theme} onChange={actions.setTheme} />
       </Row>
       <div className="flex flex-wrap gap-2 pt-4">
         <Button size="sm" icon={Database} onClick={onLoadSample}>
